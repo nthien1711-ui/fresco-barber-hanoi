@@ -928,6 +928,11 @@
       🚀 Gửi Báo Cáo & Tính Hoa Hồng
     </button>
 
+    <!-- NÚT TỔNG KẾT & CHỐT SỔ CUỐI NGÀY (KHÓA VĨNH VIỄN KẾT QUẢ NGÀY HÔM ĐÓ) -->
+    <button type="button" id="btnFinalizeDay" class="btn-secondary" style="width:100%; padding:13px 18px; margin-bottom:10px; background:rgba(239, 68, 68, 0.16); border:1px solid rgba(239, 68, 68, 0.45); color:#fca5a5; font-size:14px; font-weight:700;" onclick="finalizeTodayReport()">
+      🔒 Tổng Kết & Chốt Sổ Cuối Ngày Hôm Nay (Sau khi chốt sẽ khóa vĩnh viễn, không thể sửa/xóa)
+    </button>
+
     <div class="mini-btn-row" style="margin-bottom: 6px;">
       <a href="bang-tinh.html" target="_blank" class="btn-secondary" style="background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7;">
         📊 Mở Trang Bảng Tính Kết Quả (Toàn Màn Hình)
@@ -1077,7 +1082,7 @@
     ];
 
     const DEFAULT_STAFF = ["Trung", "Thịnh", "Quân"];
-    const EDIT_WINDOW_MINUTES = 15; // Chỉ cho nhân viên tự sửa/xóa trong 15 phút đầu sau khi gửi
+    const AUTHORIZED_EDITOR = "Quân"; // Người duy nhất được quyền sửa/xóa trước khi chốt sổ cuối ngày
 
     let priceMode = "vi";
     let servicesData = [];
@@ -1085,9 +1090,79 @@
     let selectedMap = {};
     let historyRecords = [];
     let auditLogs = [];
+    let lockedDays = {}; // { "2026-11-28": { lockedAt: "...", lockedBy: "..." } }
     let editingRecordId = null;
     let isAdminUnlocked = false;
     let isDateTimeUnlocked = false;
+
+    function isDayFinalized(isoDate) {
+      const todayIso = getNowParts(new Date()).isoDate;
+      // Ngày đã qua hoặc ngày đã bấm "Tổng kết cuối ngày" thì tự động khóa vĩnh viễn
+      if (isoDate && isoDate < todayIso) return true;
+      return !!(isoDate && lockedDays[isoDate]);
+    }
+
+    function updateFinalizeButtonState() {
+      const todayParts = getNowParts(new Date());
+      const btn = document.getElementById("btnFinalizeDay");
+      if (!btn) return;
+      if (lockedDays[todayParts.isoDate]) {
+        const info = lockedDays[todayParts.isoDate];
+        btn.innerHTML = `✅ ĐÃ TỔNG KẾT & CHỐT SỔ NGÀY ${todayParts.dateStr} (Lúc ${info.lockedAt} bởi ${info.lockedBy}) — Đã khóa vĩnh viễn`;
+        btn.style.background = "rgba(16, 185, 129, 0.16)";
+        btn.style.borderColor = "rgba(16, 185, 129, 0.45)";
+        btn.style.color = "#6ee7b7";
+        btn.disabled = true;
+      } else {
+        btn.innerHTML = `🔒 Tổng Kết & Chốt Sổ Cuối Ngày (${todayParts.dateStr}) — Bấm khi hết ca để khóa kết quả vĩnh viễn`;
+        btn.style.background = "rgba(239, 68, 68, 0.16)";
+        btn.style.borderColor = "rgba(239, 68, 68, 0.45)";
+        btn.style.color = "#fca5a5";
+        btn.disabled = false;
+      }
+    }
+
+    async function finalizeTodayReport() {
+      await syncFromCloud(false);
+      const todayParts = getNowParts(new Date());
+      if (lockedDays[todayParts.isoDate]) {
+        showToast(`🔒 Ngày ${todayParts.dateStr} đã được chốt sổ cuối ngày rồi!`, "error");
+        updateFinalizeButtonState();
+        return;
+      }
+
+      const staffName = document.getElementById("staffSelect").value || "Nhân viên";
+      const ok = confirm(
+        `🔒 XÁC NHẬN TỔNG KẾT & CHỐT SỔ CUỐI NGÀY (${todayParts.dateStr}):\n\n` +
+        `Sau khi bấm OK:\n` +
+        `1. Toàn bộ kết quả doanh thu & hoa hồng ngày ${todayParts.dateStr} sẽ được LƯU CỨNG vào hệ thống.\n` +
+        `2. KHÔNG AI (kể cả Quân) có thể sửa, xóa hay điền thêm vào ngày hôm nay được nữa.\n\n` +
+        `Bạn có chắc chắn muốn chốt sổ cuối ngày hôm nay không?`
+      );
+      if (!ok) return;
+
+      const actualNow = getNowParts(new Date());
+      lockedDays[todayParts.isoDate] = {
+        dateStr: todayParts.dateStr,
+        lockedAt: actualNow.fullTimestamp,
+        lockedBy: staffName
+      };
+
+      auditLogs.unshift({
+        auditId: "aud_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        timeMs: Date.now(),
+        actionTime: actualNow.fullTimestamp,
+        actionType: "🔒 CHỐT SỔ CUỐI NGÀY",
+        staffName: staffName,
+        detailText: `ĐÃ TỔNG KẾT & KHÓA SỔ VĨNH VIỄN NGÀY ${todayParts.dateStr}. Toàn bộ dữ liệu trong ngày đã được khóa chống thay đổi.`,
+        reason: "Tổng kết cuối ngày"
+      });
+
+      await pushToCloud();
+      updateFinalizeButtonState();
+      renderAllReports();
+      showToast(`🔒 Đã Tổng Kết & Chốt Sổ Cuối Ngày ${todayParts.dateStr} thành công! Toàn bộ dữ liệu hôm nay đã được khóa vĩnh viễn.`, "success");
+    }
 
     function getAdminPin() {
       return localStorage.getItem("fresco_admin_pin_v23") || "8888";
@@ -1188,6 +1263,9 @@
         const savedAudit = localStorage.getItem("fresco_audit_v23");
         auditLogs = savedAudit ? JSON.parse(savedAudit) : [];
 
+        const savedLockedDays = localStorage.getItem("fresco_locked_days_v23");
+        lockedDays = savedLockedDays ? JSON.parse(savedLockedDays) : {};
+
         const savedCfg = JSON.parse(localStorage.getItem("fresco_connect_cfg_v23") || "{}");
         document.getElementById("cfgSheetWebhook").value = savedCfg.sheetWebhook || "";
       } catch (e) {
@@ -1195,12 +1273,15 @@
         staffList = [...DEFAULT_STAFF];
         historyRecords = [];
         auditLogs = [];
+        lockedDays = {};
       }
+      updateFinalizeButtonState();
     }
 
     function saveLocalState() {
       localStorage.setItem("fresco_history_v23", JSON.stringify(historyRecords));
       localStorage.setItem("fresco_audit_v23", JSON.stringify(auditLogs));
+      localStorage.setItem("fresco_locked_days_v23", JSON.stringify(lockedDays));
     }
 
     async function syncFromCloud(showMsg) {
@@ -1211,6 +1292,9 @@
         if (json && json.data) {
           const cloudRecords = Array.isArray(json.data.records) ? json.data.records : [];
           const cloudAudit = Array.isArray(json.data.auditLogs) ? json.data.auditLogs : [];
+          const cloudLocked = json.data.lockedDays || {};
+
+          lockedDays = { ...lockedDays, ...cloudLocked };
 
           // Hợp nhất dữ liệu Cloud và máy hiện tại theo ID để không bao giờ mất đơn
           const mapRec = {};
@@ -1229,6 +1313,7 @@
           auditLogs = Object.values(mapAud).sort((a, b) => (b.timeMs || 0) - (a.timeMs || 0));
 
           saveLocalState();
+          updateFinalizeButtonState();
           renderAllReports();
           if (showMsg) showToast("☁️ Đã đồng bộ dữ liệu mới nhất từ tất cả thiết bị!", "success");
         }
@@ -1248,7 +1333,8 @@
             data: {
               updatedAt: new Date().toISOString(),
               records: historyRecords,
-              auditLogs: auditLogs
+              auditLogs: auditLogs,
+              lockedDays: lockedDays
             }
           })
         });
@@ -1544,26 +1630,50 @@
 
       await syncFromCloud(false);
 
+      if (isDayFinalized(parts.isoDate)) {
+        btn.disabled = false;
+        btn.textContent = editingRecordId ? "💾 Lưu Cập Nhật Đơn Đang Sửa" : "🚀 Gửi Báo Cáo & Tính Hoa Hồng";
+        showToast(`🔒 Ngày ${parts.dateStr} đã TỔNG KẾT CUỐI NGÀY và khóa sổ vĩnh viễn! Không thể điền thêm hay thay đổi kết quả.`, "error");
+        return;
+      }
+
       if (editingRecordId) {
-        // CHẾ ĐỘ SỬA ĐƠN CŨ -> Lưu lại nội dung trước và sau khi sửa vào Audit Log
+        // CHẾ ĐỘ SỬA ĐƠN CŨ (CHỈ DUY NHẤT QUÂN ĐƯỢC PHÉP SỬA TRƯỚC KHI CHỐT SỔ CUỐI NGÀY)
         const idx = historyRecords.findIndex(r => r.id === editingRecordId);
         if (idx !== -1) {
           const oldRec = historyRecords[idx];
-          const editReason = prompt("Nhập lý do sửa đơn này (bắt buộc để lưu lịch sử kiểm soát):", "Sửa lại dịch vụ / đơn giá");
+          if (isDayFinalized(oldRec.isoDate)) {
+            btn.disabled = false;
+            cancelEditMode();
+            showToast(`🔒 Ngày ${oldRec.dateStr} đã Tổng Kết Cuối Ngày, không thể sửa đổi!`, "error");
+            return;
+          }
+
+          let editReason = prompt(
+            `✍️ [QUÂN XÁC NHẬN SỬA MỤC]\nBắt buộc ghi rõ LÝ DO CỤ THỂ sửa đơn của ${oldRec.staffName} (Thời gian sửa sẽ được hệ thống ghi lại):`,
+            ""
+          );
           if (editReason === null) {
             btn.disabled = false;
             btn.textContent = "💾 Lưu Cập Nhật Đơn Đang Sửa";
+            return;
+          }
+          editReason = editReason.trim();
+          if (editReason.length < 3) {
+            btn.disabled = false;
+            btn.textContent = "💾 Lưu Cập Nhật Đơn Đang Sửa";
+            showToast("⚠️ Quân bắt buộc phải nhập LÝ DO CỤ THỂ (ít nhất 3 ký tự) mới được lưu sửa!", "error");
             return;
           }
 
           const beforeText = `[${oldRec.staffName}] ${oldRec.servicesSummary} | Tổng: ${formatVND(oldRec.totalRevenue)} | HH: ${formatVND(oldRec.totalCommission)}`;
           const afterText = `[${staffName}] ${servicesSummary} | Tổng: ${formatVND(calc.totalRevenue)} | HH: ${formatVND(calc.totalCommission)}`;
 
-          // Lưu lịch sử chỉnh sửa ngay trong đơn
           const editHistoryArr = Array.isArray(oldRec.editHistory) ? oldRec.editHistory : [];
           editHistoryArr.push({
+            editedBy: AUTHORIZED_EDITOR,
             editedAt: actualNow.fullTimestamp,
-            reason: editReason || "Không ghi lý do",
+            reason: editReason,
             beforeText,
             afterText
           });
@@ -1596,10 +1706,10 @@
             auditId: "aud_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
             timeMs: Date.now(),
             actionTime: actualNow.fullTimestamp,
-            actionType: "✏️ SỬA ĐƠN",
-            staffName: staffName,
+            actionType: "✏️ QUÂN SỬA MỤC",
+            staffName: `${AUTHORIZED_EDITOR} (Sửa đơn của ${oldRec.staffName})`,
             detailText: `TRƯỚC KHI SỬA: ${beforeText}  ===>  SAU KHI SỬA: ${afterText}`,
-            reason: editReason || "Sửa thông tin"
+            reason: `Lý do Quân ghi: ${editReason}`
           });
         }
         cancelEditMode();
@@ -1679,20 +1789,29 @@
     // =========================================================================
     // 5. CHỨC NĂNG SỬA ĐƠN & XÓA ĐƠN (KHÔNG MẤT DẤU LỊCH SỬ)
     // =========================================================================
-    function isRecordLockedByTime(rec) {
-      const ageMs = Date.now() - Number(rec.createdAtMs || 0);
-      return ageMs > EDIT_WINDOW_MINUTES * 60 * 1000;
+    function checkQuanPermission(actionLabel, rec) {
+      if (isDayFinalized(rec.isoDate)) {
+        showToast(`🔒 Ngày ${rec.dateStr} đã TỔNG KẾT CUỐI NGÀY! Kết quả đã lưu cứng và khóa vĩnh viễn, không ai có thể ${actionLabel} nữa.`, "error");
+        return false;
+      }
+      const currentStaff = document.getElementById("staffSelect").value;
+      if (currentStaff !== AUTHORIZED_EDITOR) {
+        showToast(
+          `⛔ CHỈ DUY NHẤT [${AUTHORIZED_EDITOR.toUpperCase()}] MỚI CÓ QUYỀN SỬA HOẶC XÓA MỤC!<br/>` +
+          `• Hiện tại mục số 1 đang chọn là <b>${currentStaff}</b> (không có quyền ${actionLabel}).<br/>` +
+          `• Nếu bạn là <b>${AUTHORIZED_EDITOR}</b>, hãy chọn tên <b>${AUTHORIZED_EDITOR}</b> ở mục 1 rồi thao tác và ghi rõ lý do cụ thể.`,
+          "error"
+        );
+        return false;
+      }
+      return true;
     }
 
     function startEditRecord(recId) {
       const rec = historyRecords.find(r => r.id === recId);
       if (!rec) return;
 
-      if (isRecordLockedByTime(rec)) {
-        if (!verifyAdminPin(`Sửa đơn đã chốt sổ quá ${EDIT_WINDOW_MINUTES} phút (${rec.dateStr} ${rec.timeStr})`)) {
-          return;
-        }
-      }
+      if (!checkQuanPermission("sửa đơn", rec)) return;
 
       editingRecordId = recId;
       document.getElementById("staffSelect").value = rec.staffName;
@@ -1715,8 +1834,8 @@
 
       document.getElementById("editModeBanner").classList.add("active");
       document.getElementById("editModeText").innerHTML =
-        `✏️ Đang sửa đơn của <b>${rec.staffName}</b> (Ngày ${rec.dateStr} ${rec.timeStr}). Mọi thay đổi sẽ được ghi vào Lịch sử Sửa/Xóa.`;
-      document.getElementById("btnSubmitMain").textContent = "💾 Lưu Cập Nhật Đơn Đang Sửa";
+        `✏️ <b>[QUÂN ĐANG SỬA MỤC]</b> Đơn của <b>${rec.staffName}</b> (Ngày ${rec.dateStr} ${rec.timeStr}). Khi bấm Lưu bắt buộc phải nhập lý do cụ thể.`;
+      document.getElementById("btnSubmitMain").textContent = "💾 Quân Xác Nhận Lưu Sửa & Ghi Lý Do";
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -1732,42 +1851,50 @@
       const rec = historyRecords.find(r => r.id === recId);
       if (!rec) return;
 
-      if (isRecordLockedByTime(rec)) {
-        if (!verifyAdminPin(`Xóa đơn đã chốt sổ quá ${EDIT_WINDOW_MINUTES} phút (${rec.dateStr} ${rec.timeStr})`)) {
-          return;
-        }
-      }
+      if (!checkQuanPermission("xóa đơn", rec)) return;
 
-      const reason = prompt(
-        `⚠️ XÓA ĐƠN ĐỂ ĐIỀN LẠI:\nĐơn của ${rec.staffName} (${formatVND(rec.totalRevenue)}).\nNhập lý do xóa/hủy đơn này (Đơn sẽ chuyển sang trạng thái ĐÃ XÓA để chủ tiệm vẫn kiểm tra được lịch sử):`,
-        "Điền nhầm dịch vụ, xóa để điền lại"
+      let reason = prompt(
+        `🗑️ [QUÂN XÁC NHẬN XÓA MỤC ĐỂ SỬA LẠI]\n` +
+        `• Đơn của: ${rec.staffName} (${rec.dateStr} lúc ${rec.timeStr})\n` +
+        `• Dịch vụ: ${rec.servicesSummary}\n` +
+        `• Số tiền: ${formatVND(rec.totalRevenue)}\n\n` +
+        `👉 Quân bắt buộc nhập LÝ DO XÓA CỤ THỂ (Thời gian xóa và lý do sẽ được lưu lại cho anh kiểm tra):`,
+        ""
       );
       if (reason === null) return;
+      reason = reason.trim();
+      if (reason.length < 3) {
+        showToast("⚠️ Quân bắt buộc phải ghi rõ LÝ DO CỤ THỂ (ít nhất 3 ký tự) mới được xóa mục này!", "error");
+        return;
+      }
 
       const actualNow = getNowParts(new Date());
       rec.status = "DELETED";
+      rec.deletedBy = AUTHORIZED_EDITOR;
       rec.deletedAt = actualNow.fullTimestamp;
-      rec.deleteReason = reason.trim() || "Không ghi lý do";
+      rec.deleteReason = reason;
       rec.updatedAtMs = Date.now();
 
       auditLogs.unshift({
         auditId: "aud_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         timeMs: Date.now(),
         actionTime: actualNow.fullTimestamp,
-        actionType: "🗑️ XÓA / HỦY ĐƠN",
-        staffName: rec.staffName,
-        detailText: `ĐÃ XÓA ĐƠN (${rec.dateStr} ${rec.timeStr}): ${rec.servicesSummary} | Số tiền gốc: ${formatVND(rec.totalRevenue)} | Hoa hồng gốc: ${formatVND(rec.totalCommission)}`,
-        reason: rec.deleteReason
+        actionType: "🗑️ QUÂN XÓA MỤC",
+        staffName: `${AUTHORIZED_EDITOR} (Xóa đơn của ${rec.staffName})`,
+        detailText: `ĐÃ XÓA MỤC (${rec.dateStr} ${rec.timeStr}): ${rec.servicesSummary} | Số tiền gốc: ${formatVND(rec.totalRevenue)} | Hoa hồng gốc: ${formatVND(rec.totalCommission)}`,
+        reason: `Lý do Quân ghi: ${reason}`
       });
 
       await pushToCloud();
       renderAllReports();
-      showToast("🗑️ Đã đánh dấu Hủy/Xóa đơn và lưu vết vào Tab 'Lịch Sử Điền / Sửa / Xóa'!", "success");
+      showToast(`🗑️ Quân đã xóa mục lúc ${actualNow.fullTimestamp} — Lý do: "${reason}" (Đã lưu vết vào Bảng kiểm soát)!`, "success");
     }
 
     async function restoreDeletedRecord(recId) {
       const rec = historyRecords.find(r => r.id === recId);
       if (!rec) return;
+      if (!checkQuanPermission("khôi phục đơn", rec)) return;
+
       const actualNow = getNowParts(new Date());
       rec.status = "EDITED";
       rec.updatedAtMs = Date.now();
@@ -1776,10 +1903,10 @@
         auditId: "aud_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         timeMs: Date.now(),
         actionTime: actualNow.fullTimestamp,
-        actionType: "♻️ KHÔI PHỤC ĐƠN",
-        staffName: rec.staffName,
+        actionType: "♻️ QUÂN KHÔI PHỤC MỤC",
+        staffName: `${AUTHORIZED_EDITOR} (Đơn của ${rec.staffName})`,
         detailText: `Khôi phục lại đơn đã xóa (${rec.dateStr} ${rec.timeStr}): ${rec.servicesSummary} | Tổng: ${formatVND(rec.totalRevenue)}`,
-        reason: "Khôi phục đơn"
+        reason: "Quân khôi phục lại đơn"
       });
 
       await pushToCloud();
@@ -1939,17 +2066,21 @@
           let historyNotesHtml = "";
           if (isDel) {
             historyNotesHtml += `<div style="margin-top:5px; padding:6px 8px; background:rgba(239,68,68,0.15); border-left:3px solid #ef4444; font-size:11.5px; color:#fca5a5;">
-              <b>Lý do xóa:</b> ${r.deleteReason || "Không ghi"} (Không tính vào doanh thu tổng)
+              <b>👤 Người xóa: ${r.deletedBy || "Quân"} • ⏰ Thời gian xóa: ${r.deletedAt || ""}</b><br/>
+              <b>📝 Lý do cụ thể:</b> ${r.deleteReason || "Không ghi"} <i>(Đã loại khỏi tổng doanh thu)</i>
             </div>`;
           }
           if (Array.isArray(r.editHistory) && r.editHistory.length > 0) {
             historyNotesHtml += r.editHistory.map(eh => `
               <div style="margin-top:5px; padding:6px 8px; background:rgba(245,158,11,0.14); border-left:3px solid #f59e0b; font-size:11px; color:#fde68a;">
-                <b>✏️ Sửa lúc ${eh.editedAt} (${eh.reason}):</b><br/>
-                • Gốc: ${eh.beforeText}
+                <b>✏️ Người sửa: ${eh.editedBy || "Quân"} • ⏰ Lúc ${eh.editedAt}</b><br/>
+                <b>📝 Lý do cụ thể:</b> ${eh.reason}<br/>
+                • Bản gốc trước khi sửa: ${eh.beforeText}
               </div>
             `).join("");
           }
+
+          const dayLocked = isDayFinalized(r.isoDate);
 
           return `
             <tr class="${isDel ? "row-deleted" : (isEd ? "row-edited" : "")}">
@@ -1971,12 +2102,14 @@
               <td style="font-weight:700; color:#34d399; white-space:nowrap; ${isDel ? "text-decoration:line-through;" : ""}">+${formatVND(r.totalCommission)}</td>
               <td style="font-weight:700; color:#60a5fa; white-space:nowrap; ${isDel ? "text-decoration:line-through;" : ""}">${formatVND(r.netShopRevenue)}</td>
               <td style="white-space:nowrap;">
-                ${!isDel ? `
-                  <button type="button" class="quick-p-btn" onclick="startEditRecord('${r.id}')" title="Sửa đơn này">✏️ Sửa</button>
-                  <button type="button" class="quick-p-btn" style="color:#fca5a5; border-color:#7f1d1d;" onclick="softDeleteRecord('${r.id}')" title="Xóa để nhập lại">🗑️ Xóa</button>
+                ${dayLocked ? `
+                  <span class="badge-status active" style="background:rgba(59,130,246,0.2); color:#93c5fd;">🔒 Đã chốt sổ ngày</span>
+                ` : (!isDel ? `
+                  <button type="button" class="quick-p-btn" onclick="startEditRecord('${r.id}')" title="Chỉ Quân mới được sửa trước khi chốt sổ ngày">✏️ Quân Sửa</button>
+                  <button type="button" class="quick-p-btn" style="color:#fca5a5; border-color:#7f1d1d;" onclick="softDeleteRecord('${r.id}')" title="Chỉ Quân mới được xóa trước khi chốt sổ ngày">🗑️ Quân Xóa</button>
                 ` : `
-                  <button type="button" class="quick-p-btn" style="color:#6ee7b7;" onclick="restoreDeletedRecord('${r.id}')">♻️ Khôi phục</button>
-                `}
+                  <button type="button" class="quick-p-btn" style="color:#6ee7b7;" onclick="restoreDeletedRecord('${r.id}')">♻️ Quân Khôi phục</button>
+                `)}
               </td>
             </tr>
           `;
