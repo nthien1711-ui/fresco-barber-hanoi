@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FRESCO BARBER HANOI - Kiểm Soát Dịch Vụ & Tính Hoa Hồng</title>
+  <title>FRESCO BARBER HANOI - Báo Cáo Dịch Vụ & Tính Hoa Hồng</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
@@ -18,9 +18,7 @@
       --accent-start: #8b5cf6;
       --accent-end: #ec4899;
       --gold: #d4af37;
-      --gold-soft: rgba(212, 175, 55, 0.16);
       --green: #10b981;
-      --green-soft: rgba(16, 185, 129, 0.15);
       --danger: #ef4444;
       --warning: #f59e0b;
     }
@@ -36,7 +34,7 @@
       background: radial-gradient(circle at top, #1e1b4b 0%, #0f101e 55%, #090a12 100%);
       color: var(--text-main);
       min-height: 100vh;
-      padding: 24px 14px 60px;
+      padding: 20px 12px 60px;
       display: flex;
       justify-content: center;
       align-items: flex-start;
@@ -44,18 +42,17 @@
 
     .app-container {
       width: 100%;
-      max-width: 780px;
+      max-width: 860px;
       background: var(--bg-card);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 18px;
-      padding: 26px 24px;
+      padding: 24px 22px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
 
-    /* Header */
     .header {
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .title-row {
@@ -72,7 +69,7 @@
     }
 
     .app-title {
-      font-size: 26px;
+      font-size: 25px;
       font-weight: 800;
       background: linear-gradient(90deg, #c084fc 0%, #f472b6 60%, #fbbf24 100%);
       -webkit-background-clip: text;
@@ -86,29 +83,50 @@
       border: 1px solid rgba(168, 85, 247, 0.35);
       padding: 4px 10px;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
     }
 
     .shop-sub {
       color: var(--text-muted);
       font-size: 13px;
-      margin-top: 6px;
+      margin-top: 5px;
     }
 
-    /* Live Timestamp Bar */
+    .top-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
     .live-clock-bar {
-      margin-top: 12px;
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       background: rgba(16, 185, 129, 0.1);
       border: 1px solid rgba(16, 185, 129, 0.3);
       color: #6ee7b7;
-      padding: 7px 14px;
+      padding: 6px 13px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
+    }
+
+    .cloud-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
     }
 
     .pulse-dot {
@@ -125,24 +143,45 @@
       50% { opacity: 0.45; transform: scale(1.25); }
     }
 
+    /* Editing Banner */
+    .edit-mode-banner {
+      display: none;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid #f59e0b;
+      color: #fde68a;
+      padding: 12px 15px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .edit-mode-banner.active {
+      display: flex;
+    }
+
     /* Collapsible Config Box */
     .config-box {
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       overflow: hidden;
     }
 
     .config-header {
-      padding: 15px 18px;
+      padding: 14px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
       user-select: none;
       font-weight: 600;
-      font-size: 14.5px;
+      font-size: 14px;
       transition: background 0.2s;
     }
 
@@ -152,7 +191,7 @@
 
     .config-body {
       display: none;
-      padding: 18px;
+      padding: 16px;
       border-top: 1px solid var(--border);
       background: #1a1d2d;
     }
@@ -164,20 +203,19 @@
     .config-tabs {
       display: flex;
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
     }
 
     .config-tab {
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg-panel);
       color: var(--text-muted);
       cursor: pointer;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
-      transition: all 0.2s;
     }
 
     .config-tab.active {
@@ -186,47 +224,35 @@
       border-color: transparent;
     }
 
-    .tab-pane {
-      display: none;
-    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
 
-    .tab-pane.active {
-      display: block;
-    }
-
-    /* Form Grid Layout (like screenshot) */
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-bottom: 14px;
+      gap: 12px;
+      margin-bottom: 12px;
     }
 
     @media (max-width: 640px) {
-      .grid-2 {
-        grid-template-columns: 1fr;
-      }
-      .app-container {
-        padding: 18px 14px;
-      }
+      .grid-2 { grid-template-columns: 1fr; }
+      .app-container { padding: 16px 12px; }
     }
 
     .field-card {
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px 16px;
+      padding: 13px 15px;
     }
 
-    .field-card.full {
-      margin-bottom: 14px;
-    }
+    .field-card.full { margin-bottom: 12px; }
 
     .field-label-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       gap: 8px;
       flex-wrap: wrap;
     }
@@ -238,35 +264,32 @@
     }
 
     .field-counter {
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text-muted);
     }
 
     input[type="text"],
     input[type="number"],
     input[type="datetime-local"],
-    input[type="password"],
+    input[type="date"],
+    input[type="month"],
     select,
     textarea {
       width: 100%;
       background: var(--bg-input);
       border: 1px solid #2e334d;
       color: var(--text-main);
-      padding: 11px 13px;
+      padding: 10px 12px;
       border-radius: 8px;
-      font-size: 14px;
+      font-size: 13.5px;
       outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    input:focus,
-    select:focus,
-    textarea:focus {
+    input:focus, select:focus, textarea:focus {
       border-color: var(--border-active);
       box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
     }
 
-    /* Menu Type Switcher (Khách Việt / Khách Quốc Tế) */
     .menu-mode-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -274,16 +297,15 @@
     }
 
     .mode-btn {
-      padding: 10px 12px;
+      padding: 10px;
       border-radius: 8px;
       border: 1px solid #353b58;
       background: var(--bg-input);
       color: var(--text-muted);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       text-align: center;
-      transition: all 0.2s;
     }
 
     .mode-btn.active {
@@ -294,33 +316,28 @@
 
     /* Services Checklist */
     .category-block {
-      margin-top: 14px;
+      margin-top: 12px;
       border: 1px solid #323750;
       border-radius: 10px;
       background: #191c2b;
       overflow: hidden;
     }
 
-    .category-block:first-of-type {
-      margin-top: 4px;
-    }
-
     .category-title-bar {
-      padding: 10px 14px;
+      padding: 9px 13px;
       background: rgba(255, 255, 255, 0.03);
       border-bottom: 1px solid #2c3148;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       color: #e2e8f0;
-      letter-spacing: 0.3px;
     }
 
     .cat-badge {
-      font-size: 11.5px;
-      padding: 3px 9px;
+      font-size: 11px;
+      padding: 3px 8px;
       border-radius: 99px;
       background: rgba(212, 175, 55, 0.16);
       color: #fcd34d;
@@ -335,31 +352,23 @@
     }
 
     @media (max-width: 640px) {
-      .service-grid {
-        grid-template-columns: 1fr;
-      }
+      .service-grid { grid-template-columns: 1fr; }
     }
 
     .service-item {
       border: 1px solid #2b3048;
       background: var(--bg-panel);
       border-radius: 9px;
-      padding: 10px 12px;
-      transition: all 0.18s;
+      padding: 10px 11px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .service-item:hover {
-      border-color: #4b5582;
-    }
-
     .service-item.selected {
       border-color: #a855f7;
       background: rgba(168, 85, 247, 0.12);
-      box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.25);
     }
 
     .srv-top {
@@ -372,83 +381,55 @@
     .srv-check-wrap {
       display: flex;
       align-items: flex-start;
-      gap: 9px;
+      gap: 8px;
       flex: 1;
     }
 
     .srv-checkbox {
-      width: 18px;
-      height: 18px;
-      margin-top: 1px;
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
       accent-color: #a855f7;
       cursor: pointer;
     }
 
-    .srv-name-vi {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: #f8fafc;
-      line-height: 1.3;
-    }
+    .srv-name-vi { font-size: 13px; font-weight: 600; color: #f8fafc; }
+    .srv-name-en { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .srv-meta { text-align: right; white-space: nowrap; }
+    .srv-price-tag { font-size: 13px; font-weight: 700; color: #fbbf24; }
+    .srv-comm-tag { font-size: 11px; color: #c084fc; margin-top: 2px; font-weight: 600; }
 
-    .srv-name-en {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .srv-meta {
-      text-align: right;
-      white-space: nowrap;
-    }
-
-    .srv-price-tag {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: #fbbf24;
-    }
-
-    .srv-comm-tag {
-      font-size: 11px;
-      color: #c084fc;
-      margin-top: 2px;
-      font-weight: 600;
-    }
-
-    /* Expanded controls when a service is checked */
     .srv-controls {
       display: none;
       padding-top: 8px;
       border-top: 1px dashed rgba(255, 255, 255, 0.12);
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
-    .service-item.selected .srv-controls {
-      display: flex;
-    }
+    .service-item.selected .srv-controls { display: flex; }
 
     .srv-input-group {
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 12px;
+      gap: 5px;
+      font-size: 11.5px;
       color: #cbd5e1;
     }
 
     .srv-input-group input {
-      width: 95px;
-      padding: 5px 8px;
-      font-size: 12.5px;
+      width: 90px;
+      padding: 4px 7px;
+      font-size: 12px;
       font-weight: 700;
       color: #fbbf24;
       text-align: right;
     }
 
     .srv-qty-input {
-      width: 52px !important;
+      width: 48px !important;
       color: #fff !important;
       text-align: center !important;
     }
@@ -471,19 +452,15 @@
       cursor: pointer;
     }
 
-    .quick-p-btn:hover {
-      border-color: #a855f7;
-      color: #fff;
-    }
+    .quick-p-btn:hover { border-color: #a855f7; color: #fff; }
 
     .srv-calc-result {
-      font-size: 12px;
+      font-size: 11.5px;
       color: #34d399;
       font-weight: 700;
       margin-left: auto;
     }
 
-    /* Action Mini Buttons Row (like Dán Link / Xóa tất cả) */
     .mini-btn-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -495,86 +472,62 @@
       background: #2e334b;
       border: 1px solid #3f4666;
       color: #e2e8f0;
-      padding: 10px 14px;
+      padding: 9px 13px;
       border-radius: 8px;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: background 0.2s, transform 0.1s;
+      text-decoration: none;
     }
 
-    .btn-secondary:hover {
-      background: #383e5b;
-    }
+    .btn-secondary:hover { background: #383e5b; }
 
-    .btn-secondary:active {
-      transform: scale(0.99);
-    }
-
-    /* Live Calculation Summary Box */
     .summary-card {
       background: linear-gradient(135deg, rgba(139, 92, 246, 0.14) 0%, rgba(236, 72, 153, 0.1) 100%);
       border: 1px solid rgba(168, 85, 247, 0.4);
       border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
+      padding: 15px;
+      margin-bottom: 12px;
     }
 
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
+      gap: 10px;
       text-align: center;
     }
 
     @media (max-width: 560px) {
-      .summary-grid {
-        grid-template-columns: 1fr;
-        text-align: left;
-      }
-      .sum-box {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
+      .summary-grid { grid-template-columns: 1fr; text-align: left; }
+      .sum-box { display: flex; justify-content: space-between; align-items: center; }
     }
 
     .sum-box {
       background: rgba(17, 19, 34, 0.65);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 10px;
-      padding: 12px;
+      padding: 11px;
     }
 
-    .sum-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .sum-val {
-      font-size: 19px;
-      font-weight: 800;
-    }
-
+    .sum-label { font-size: 11.5px; color: var(--text-muted); margin-bottom: 3px; }
+    .sum-val { font-size: 18px; font-weight: 800; }
     .sum-val.total { color: #fbbf24; }
     .sum-val.comm { color: #34d399; }
     .sum-val.net { color: #60a5fa; }
 
     .selected-breakdown {
-      margin-top: 12px;
-      padding-top: 10px;
+      margin-top: 10px;
+      padding-top: 9px;
       border-top: 1px solid rgba(255, 255, 255, 0.1);
-      font-size: 13px;
+      font-size: 12.5px;
       color: #cbd5e1;
-      line-height: 1.6;
+      line-height: 1.55;
     }
 
-    /* Primary Submit & Google Auth Check Buttons */
     .btn-submit-main {
       width: 100%;
       padding: 15px 20px;
@@ -586,46 +539,16 @@
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 8px 24px rgba(168, 85, 247, 0.35);
-      transition: opacity 0.2s, transform 0.1s;
       margin-bottom: 10px;
     }
 
-    .btn-submit-main:hover {
-      opacity: 0.95;
-    }
-
-    .btn-submit-main:active {
-      transform: scale(0.995);
-    }
-
-    .btn-google-check {
-      width: 100%;
-      padding: 13px 18px;
-      border-radius: 10px;
-      border: 1px solid #333852;
-      background: #23273a;
-      color: #cbd5e1;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: background 0.2s;
-    }
-
-    .btn-google-check:hover {
-      background: #2c3149;
-    }
-
-    /* Status Alert */
     .status-toast {
       display: none;
-      margin-top: 12px;
+      margin-top: 10px;
+      margin-bottom: 10px;
       padding: 12px 15px;
       border-radius: 10px;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
       line-height: 1.5;
     }
@@ -644,44 +567,56 @@
       color: #fca5a5;
     }
 
-    /* History & Staff Control Section */
+    /* History & Audit Tabs */
     .history-section {
-      margin-top: 24px;
-      padding-top: 20px;
+      margin-top: 20px;
+      padding-top: 18px;
       border-top: 1px solid var(--border);
     }
 
-    .history-header {
+    .report-tabs {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      gap: 8px;
       flex-wrap: wrap;
-      gap: 10px;
       margin-bottom: 14px;
     }
 
-    .history-title {
-      font-size: 16px;
+    .report-tab-btn {
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      font-size: 13px;
       font-weight: 700;
-      color: #e2e8f0;
+      cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
+
+    .report-tab-btn.active {
+      background: rgba(168, 85, 247, 0.22);
+      border-color: #a855f7;
+      color: #fff;
+    }
+
+    .report-pane { display: none; }
+    .report-pane.active { display: block; }
 
     .filter-bar {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+      align-items: center;
     }
 
-    .filter-bar select,
-    .filter-bar input {
+    .filter-bar select, .filter-bar input {
       width: auto;
-      min-width: 140px;
+      min-width: 135px;
       padding: 8px 10px;
-      font-size: 13px;
+      font-size: 12.5px;
     }
 
     .table-wrap {
@@ -698,9 +633,10 @@
     }
 
     th, td {
-      padding: 10px 12px;
+      padding: 10px 11px;
       text-align: left;
       border-bottom: 1px solid #262b40;
+      vertical-align: top;
     }
 
     th {
@@ -710,8 +646,13 @@
       white-space: nowrap;
     }
 
-    tr:hover td {
-      background: rgba(255, 255, 255, 0.02);
+    tr.row-deleted td {
+      background: rgba(239, 68, 68, 0.08);
+      color: #94a3b8;
+    }
+
+    tr.row-edited td {
+      background: rgba(245, 158, 11, 0.06);
     }
 
     .badge-staff {
@@ -720,11 +661,36 @@
       padding: 3px 8px;
       border-radius: 6px;
       font-weight: 700;
+      display: inline-block;
+    }
+
+    .badge-status {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-weight: 700;
+      display: inline-block;
+      margin-top: 4px;
+    }
+
+    .badge-status.active {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+    }
+
+    .badge-status.edited {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fcd34d;
+    }
+
+    .badge-status.deleted {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
     }
 
     .staff-stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -750,45 +716,19 @@
       color: var(--text-muted);
       display: flex;
       justify-content: space-between;
-      margin-top: 3px;
+      margin-top: 4px;
     }
 
-    /* Config Table */
     .cfg-group-box {
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 14px;
+      padding: 13px;
+      margin-bottom: 12px;
     }
 
-    .cfg-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: #f8fafc;
-      margin-bottom: 8px;
-    }
-
-    .cfg-help {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-      line-height: 1.5;
-    }
-
-    .code-box {
-      background: #0d0f1a;
-      border: 1px solid #2b3048;
-      border-radius: 8px;
-      padding: 10px;
-      font-family: Consolas, monospace;
-      font-size: 11.5px;
-      color: #a5b4fc;
-      max-height: 180px;
-      overflow-y: auto;
-      white-space: pre-wrap;
-      margin-bottom: 10px;
-    }
+    .cfg-title { font-size: 13.5px; font-weight: 700; color: #f8fafc; margin-bottom: 6px; }
+    .cfg-help { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.5; }
   </style>
 </head>
 <body>
@@ -799,120 +739,41 @@
       <div class="title-row">
         <span class="rocket-icon">💈</span>
         <h1 class="app-title">FRESCO BARBER HANOI</h1>
-        <span class="badge-version">v22 (Tức Thì)</span>
+        <span class="badge-version">v22 (Cloud Realtime)</span>
       </div>
-      <div class="shop-sub">50 P. Thuốc Bắc, Hàng Bồ, Hoàn Kiếm, Hà Nội • Hotline: 0901.396.384</div>
-      <div class="live-clock-bar">
-        <span class="pulse-dot"></span>
-        <span id="liveClockText">Đang tải thời gian thực...</span>
+      <div class="shop-sub">50 P. Thuốc Bắc, Hàng Bồ, Hoàn Kiếm, Hà Nội • Nhân sự: Trung • Thịnh • Quân</div>
+      <div class="top-status-row">
+        <div class="live-clock-bar">
+          <span class="pulse-dot"></span>
+          <span id="liveClockText">Đang tải thời gian thực...</span>
+        </div>
+        <a href="bang-tinh.html" target="_blank" class="cloud-badge">
+          📊 Mở Trang Bảng Tính Kết Quả Toàn Màn Hình &rarr;
+        </a>
       </div>
+    </div>
+
+    <!-- BANNER KHI ĐANG SỬA ĐƠN -->
+    <div class="edit-mode-banner" id="editModeBanner">
+      <span id="editModeText">✏️ Đang sửa lại đơn cũ (Lịch sử trước và sau khi sửa sẽ được lưu lại để kiểm soát)</span>
+      <button type="button" class="btn-secondary" onclick="cancelEditMode()">✖ Hủy sửa</button>
     </div>
 
     <!-- COLLAPSIBLE CONFIGURATION -->
     <div class="config-box">
       <div class="config-header" onclick="toggleConfig()">
-        <span>⚙️ Cấu hình Form, Nhân sự & Tỷ lệ Hoa hồng (Bấm để mở/đóng)</span>
+        <span>⚙️ Cấu hình Nhân sự, Bảng giá & % Hoa hồng (Bấm để mở/đóng)</span>
         <span id="configArrow">▼</span>
       </div>
       <div class="config-body" id="configBody">
         <div class="config-tabs">
-          <button class="config-tab active" onclick="switchCfgTab('tabConnect', this)">1. Kết nối Google Sheet / Form</button>
+          <button class="config-tab active" onclick="switchCfgTab('tabServices', this)">1. Bảng giá & % Hoa hồng</button>
           <button class="config-tab" onclick="switchCfgTab('tabStaff', this)">2. Danh sách Nhân viên</button>
-          <button class="config-tab" onclick="switchCfgTab('tabServices', this)">3. Bảng giá & % Hoa hồng</button>
+          <button class="config-tab" onclick="switchCfgTab('tabConnect', this)">3. Đồng bộ Cloud & Google Sheet</button>
         </div>
 
-        <!-- TAB 1: GOOGLE SHEETS & GOOGLE FORM -->
-        <div class="tab-pane active" id="tabConnect">
-          <div class="cfg-group-box">
-            <div class="cfg-title">🟢 Cách 1: Gửi trực tiếp vào Google Sheets (Khuyên dùng - Tự chia cột chuẩn)</div>
-            <div class="cfg-help">
-              Dán link <b>Web App URL (Google Apps Script)</b> vào ô dưới để mỗi lần nhân viên bấm gửi, dữ liệu tự động nhảy vào Google Sheet kèm đầy đủ Ngày, Giờ, Tháng, Năm, Dịch vụ, Thành tiền và Hoa hồng.
-            </div>
-            <input type="text" id="cfgSheetWebhook" placeholder="https://script.google.com/macros/s/......./exec" onchange="saveAllConfig()" style="margin-bottom: 10px;" />
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn-secondary" onclick="toggleAppsScriptGuide()">📖 Xem mã Google Apps Script mẫu</button>
-              <button type="button" class="btn-secondary" onclick="copyAppsScriptCode()">📋 Copy mã Apps Script</button>
-            </div>
-            <div id="appsScriptGuide" style="display:none; margin-top:10px;">
-              <div class="cfg-help">
-                <b>Hướng dẫn cài 1 lần (2 phút):</b> Mở file Google Sheet của anh &rarr; menu <b>Tiện ích mở rộng (Extensions)</b> &rarr; <b>Apps Script</b> &rarr; Xóa code cũ, dán đoạn code dưới đây vào &rarr; Bấm <b>Triển khai (Deploy) &rarr; Triển khai mới &rarr; Ứng dụng web</b> (Quyền truy cập: <i>Bất kỳ ai / Anyone</i>) &rarr; Copy URL dán vào ô trên.
-              </div>
-              <div class="code-box" id="appsScriptCodeText">function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow([
-      "Thời gian gửi", "Ngày/Tháng/Năm", "Giờ:Phút:Giây", "Tháng/Năm",
-      "Tên Nhân Viên", "Bảng Giá", "Khách Hàng / Nguồn", "Chi Tiết Dịch Vụ",
-      "Số Lượng DV", "Tổng Tiền Khách Trả (VNĐ)", "Tiền Hoa Hồng NV (VNĐ)",
-      "Thực Thu Về Tiệm (VNĐ)", "Thanh Toán", "Link Ảnh / Ghi Chú"
-    ]);
-  }
-  var data = JSON.parse(e.postData.contents);
-  sheet.appendRow([
-    data.fullTimestamp, data.dateStr, data.timeStr, data.monthYearStr,
-    data.staffName, data.priceModeLabel, data.customerInfo, data.servicesSummary,
-    data.serviceCount, data.totalRevenue, data.totalCommission,
-    data.netShopRevenue, data.paymentMethod, data.notesOrLinks
-  ]);
-  return ContentService.createTextOutput(JSON.stringify({status: "ok"})).setMimeType(ContentService.MimeType.JSON);
-}</div>
-            </div>
-          </div>
-
-          <div class="cfg-group-box">
-            <div class="cfg-title">🟣 Cách 2: Gửi qua Google Form (Tương thích kiểu Seeding Form truyền thống)</div>
-            <div class="cfg-help">
-              Nếu anh dùng Google Form: lấy <b>Link tạo sẵn (Get pre-filled link)</b> trong Google Form, dán vào ô dưới rồi bấm nút <b>Tự động tách Entry</b>.
-            </div>
-            <div style="display:flex; gap:8px; margin-bottom:10px;">
-              <input type="text" id="prefillUrlInput" placeholder="Dán link Pre-filled Google Form vào đây để tự lấy mã entry..." />
-              <button type="button" class="btn-secondary" style="white-space:nowrap;" onclick="extractEntriesFromPrefill()">🪄 Tự tách Entry</button>
-            </div>
-            <div class="grid-2" style="margin-bottom:8px;">
-              <div>
-                <label class="cfg-help">Link Google Form (formResponse hoặc viewform)</label>
-                <input type="text" id="cfgFormUrl" placeholder="https://docs.google.com/forms/d/e/.../formResponse" onchange="saveAllConfig()" />
-              </div>
-              <div>
-                <label class="cfg-help">Entry 1: Ngày Giờ / Thời gian</label>
-                <input type="text" id="cfgEntryTime" placeholder="VD: entry.111111" onchange="saveAllConfig()" />
-              </div>
-              <div>
-                <label class="cfg-help">Entry 2: Tên Nhân Viên</label>
-                <input type="text" id="cfgEntryStaff" placeholder="VD: entry.222222" onchange="saveAllConfig()" />
-              </div>
-              <div>
-                <label class="cfg-help">Entry 3: Dịch vụ & Chi tiết</label>
-                <input type="text" id="cfgEntryServices" placeholder="VD: entry.333333" onchange="saveAllConfig()" />
-              </div>
-              <div>
-                <label class="cfg-help">Entry 4: Tổng Thành Tiền</label>
-                <input type="text" id="cfgEntryTotal" placeholder="VD: entry.444444" onchange="saveAllConfig()" />
-              </div>
-              <div>
-                <label class="cfg-help">Entry 5: Tiền Hoa Hồng Nhân Viên</label>
-                <input type="text" id="cfgEntryComm" placeholder="VD: entry.555555" onchange="saveAllConfig()" />
-              </div>
-              <div>
-                <label class="cfg-help">Entry 6: Khách hàng / Thanh toán / Link ảnh</label>
-                <input type="text" id="cfgEntryNote" placeholder="VD: entry.666666" onchange="saveAllConfig()" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 2: STAFF LIST -->
-        <div class="tab-pane" id="tabStaff">
-          <div class="cfg-group-box">
-            <div class="cfg-title">👥 Danh sách Nhân viên / Thợ Barber (Mỗi tên 1 dòng)</div>
-            <div class="cfg-help">Anh nhập tên các bạn nhân viên tại FRESCO BARBER HANOI (mỗi dòng 1 người). Bấm Lưu là mục số 1 bên ngoài tự cập nhật ngay.</div>
-            <textarea id="cfgStaffTextarea" rows="6" placeholder="Mỗi nhân viên 1 dòng..."></textarea>
-            <button type="button" class="btn-secondary" style="margin-top:10px;" onclick="saveStaffList()">💾 Lưu danh sách Nhân viên</button>
-          </div>
-        </div>
-
-        <!-- TAB 3: SERVICES & COMMISSION RATES -->
-        <div class="tab-pane" id="tabServices">
+        <!-- TAB 1: SERVICES & COMMISSION -->
+        <div class="tab-pane active" id="tabServices">
           <div class="cfg-group-box">
             <div class="cfg-title">⚡ Chỉnh nhanh % Hoa Hồng theo Nhóm dịch vụ</div>
             <div class="grid-2" style="grid-template-columns: repeat(3, 1fr); gap:10px; margin-bottom:10px;">
@@ -929,8 +790,7 @@
                 <input type="number" id="bulkCommWash" value="30" onchange="applyBulkCommission('wash', this.value)" />
               </div>
             </div>
-            <div class="cfg-help">Anh cũng có thể sửa giá hoặc % hoa hồng riêng của từng món ở bảng dưới, hoặc thêm món mới:</div>
-            <div class="table-wrap" style="max-height: 300px; overflow-y:auto;">
+            <div class="table-wrap" style="max-height: 260px; overflow-y:auto;">
               <table>
                 <thead>
                   <tr>
@@ -943,16 +803,37 @@
                 <tbody id="cfgServiceTableBody"></tbody>
               </table>
             </div>
-            <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+            <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
               <button type="button" class="btn-secondary" onclick="addNewCustomService()">➕ Thêm dịch vụ mới</button>
-              <button type="button" class="btn-secondary" onclick="resetDefaultServices()">🔄 Khôi phục Menu Fresco Barber gốc</button>
+              <button type="button" class="btn-secondary" onclick="resetDefaultServices()">🔄 Khôi phục Menu gốc</button>
             </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: STAFF LIST -->
+        <div class="tab-pane" id="tabStaff">
+          <div class="cfg-group-box">
+            <div class="cfg-title">👥 Danh sách Nhân viên (Mỗi tên 1 dòng)</div>
+            <textarea id="cfgStaffTextarea" rows="5"></textarea>
+            <button type="button" class="btn-secondary" style="margin-top:10px;" onclick="saveStaffList()">💾 Lưu danh sách Nhân viên</button>
+          </div>
+        </div>
+
+        <!-- TAB 3: CLOUD & GOOGLE SHEET -->
+        <div class="tab-pane" id="tabConnect">
+          <div class="cfg-group-box">
+            <div class="cfg-title">☁️ Đồng bộ Đám mây 3 điện thoại (Trung • Thịnh • Quân) & Máy Chủ Tiệm</div>
+            <div class="cfg-help">
+              Hệ thống đã <b>bật sẵn Đồng bộ Cloud tự động</b> (Mã kho dữ liệu: <code>ff808181a09d98f701a22141687b6eae</code>). Khi 3 bạn Trung, Thịnh, Quân bấm gửi hoặc sửa/xóa trên điện thoại, máy của anh sẽ thấy ngay lập tức!
+            </div>
+            <div class="cfg-title" style="margin-top:10px;">🟢 Link Webhook Google Sheets (Tùy chọn thêm)</div>
+            <input type="text" id="cfgSheetWebhook" placeholder="https://script.google.com/macros/s/......./exec" onchange="saveAllConfig()" />
           </div>
         </div>
       </div>
     </div>
 
-    <!-- MAIN FORM GRID (1 -> 4) -->
+    <!-- MAIN FORM GRID -->
     <div class="grid-2">
       <!-- 1. Chọn Tên Nhân Viên -->
       <div class="field-card">
@@ -971,7 +852,7 @@
         <input type="datetime-local" id="workDateTime" step="1" />
       </div>
 
-      <!-- 3. Bảng giá áp dụng (Khách Việt / Khách Quốc tế) -->
+      <!-- 3. Bảng giá áp dụng -->
       <div class="field-card">
         <div class="field-label-row">
           <label class="field-label">3. Chọn Bảng Giá Khách Hàng</label>
@@ -998,10 +879,10 @@
       </div>
     </div>
 
-    <!-- 5. CHỌN DỊCH VỤ FRESCO BARBER (Từ Menu C:\Tiktok) -->
+    <!-- 5. CHỌN DỊCH VỤ FRESCO BARBER -->
     <div class="field-card full">
       <div class="field-label-row">
-        <span class="field-label">5. Chọn Dịch Vụ Nhân Viên Đã Làm (Tự động tính Thành Tiền & Hoa Hồng)</span>
+        <span class="field-label">5. Chọn Dịch Vụ Nhân Viên Đã Làm (Cắt 30% • Hóa chất 35% • Gội/Massage 30%)</span>
         <span class="field-counter" id="selectedCountText">Đã chọn: 0 dịch vụ</span>
       </div>
 
@@ -1010,7 +891,6 @@
         <button type="button" class="btn-secondary" onclick="clearAllSelectedServices()">🗑️ Bỏ chọn tất cả dịch vụ</button>
       </div>
 
-      <!-- Danh sách dịch vụ render theo 3 nhóm của Menu Fresco Barber -->
       <div id="servicesContainer"></div>
     </div>
 
@@ -1035,329 +915,221 @@
       </div>
     </div>
 
-    <!-- 6. DÁN LINK ẢNH NGHIỆM THU / GHI CHÚ (Giống mục 5 trên bản gốc) -->
+    <!-- 6. GHI CHÚ / LINK ẢNH -->
     <div class="field-card full">
       <div class="field-label-row">
-        <label class="field-label" for="linksTextarea">6. Dán Link ảnh Bill / Ảnh Tóc hoặc Ghi chú thêm (Tùy chọn)</label>
-        <span class="field-counter" id="linkCountText">Số dòng: 0</span>
+        <label class="field-label" for="linksTextarea">6. Ghi chú thêm hoặc Dán Link ảnh Bill / Ảnh Tóc (Tùy chọn)</label>
       </div>
-      <div class="mini-btn-row">
-        <button type="button" class="btn-secondary" onclick="pasteFromClipboard()">📋 Dán Link / Ghi chú</button>
-        <button type="button" class="btn-secondary" onclick="clearLinksTextarea()">🗑️ Xóa ô ghi chú</button>
-      </div>
-      <textarea id="linksTextarea" rows="3" placeholder="Dán link ảnh chụp bill / ảnh khách hoặc ghi chú thêm (nếu có)..." oninput="updateLinkCount()"></textarea>
+      <textarea id="linksTextarea" rows="2" placeholder="Nhập ghi chú thêm hoặc dán link ảnh nghiệm thu (nếu có)..."></textarea>
     </div>
 
-    <!-- NÚT GỬI CHÍNH & NÚT MỞ FILE KẾT QUẢ EXCEL -->
+    <!-- NÚT GỬI CHÍNH -->
     <button type="button" class="btn-submit-main" id="btnSubmitMain" onclick="submitWorkRecord()">
       🚀 Gửi Báo Cáo & Tính Hoa Hồng
     </button>
 
-    <div class="mini-btn-row" style="margin-bottom: 10px;">
-      <button type="button" class="btn-secondary" style="background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7;" onclick="document.getElementById('historySectionAnchor').scrollIntoView({behavior:'smooth'})">
-        📊 Xem Bảng Tính Kết Quả (Ngay bên dưới)
-      </button>
+    <div class="mini-btn-row" style="margin-bottom: 6px;">
+      <a href="bang-tinh.html" target="_blank" class="btn-secondary" style="background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7;">
+        📊 Mở Trang Bảng Tính Kết Quả (Toàn Màn Hình)
+      </a>
       <button type="button" class="btn-secondary" style="background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d;" onclick="exportHistoryXLSX()">
-        📥 Tải File Excel Kết Quả (.XLSX)
+        📥 Tải File Excel Kết Quả (.XLSX - 4 Sheet)
       </button>
     </div>
 
-    <button type="button" class="btn-google-check" onclick="checkGoogleLogin()">
-      🔒 Lần đầu sử dụng: Kiểm tra Đăng nhập Google
-    </button>
-
     <div id="statusToast" class="status-toast"></div>
 
-    <!-- BẢNG KIỂM SOÁT NHÂN VIÊN & THỐNG KÊ DOANH THU / HOA HỒNG -->
+    <!-- KHU VỰC BẢNG KIỂM SOÁT, THỐNG KÊ THEO NGÀY & LỊCH SỬ SỬA/XÓA -->
     <div class="history-section" id="historySectionAnchor">
-      <div class="history-header">
-        <div class="history-title">📊 Bảng Tính Kết Quả & Tổng Kết Hoa Hồng (Trung • Thịnh • Quân)</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div style="font-size:16px; font-weight:800; color:#f8fafc;">
+          📊 Bảng Kiểm Soát Nhân Viên • Thống Kê Theo Ngày • Lịch Sử Sửa/Xóa
+        </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn-secondary" style="background: rgba(16, 185, 129, 0.2); border-color:#10b981; color:#6ee7b7;" onclick="exportHistoryXLSX()">📥 Tải File Excel (.XLSX)</button>
-          <button type="button" class="btn-secondary" onclick="exportHistoryCSV()">📄 Xuất .CSV</button>
-          <button type="button" class="btn-secondary" onclick="clearHistoryRecords()">🗑️ Xóa lịch sử máy</button>
+          <button type="button" class="btn-secondary" onclick="syncFromCloud(true)">🔄 Làm mới dữ liệu Cloud</button>
+          <button type="button" class="btn-secondary" style="background: rgba(16, 185, 129, 0.2); border-color:#10b981; color:#6ee7b7;" onclick="exportHistoryXLSX()">📥 Xuất Excel (.XLSX)</button>
         </div>
       </div>
 
-      <!-- Bộ lọc theo Nhân viên & Ngày/Tháng -->
+      <!-- Bộ lọc -->
       <div class="filter-bar">
-        <select id="filterStaff" onchange="renderHistoryAndStats()">
-          <option value="ALL">👤 Tất cả nhân viên</option>
+        <select id="filterStaff" onchange="renderAllReports()">
+          <option value="ALL">👤 Tất cả nhân viên (Trung, Thịnh, Quân)</option>
         </select>
-        <input type="date" id="filterDate" onchange="renderHistoryAndStats()" title="Lọc theo ngày cụ thể" />
-        <input type="month" id="filterMonth" onchange="renderHistoryAndStats()" title="Lọc theo tháng" />
-        <button type="button" class="btn-secondary" onclick="resetFilters()">Tất cả thời gian</button>
+        <input type="date" id="filterDate" onchange="renderAllReports()" title="Lọc theo ngày cụ thể" />
+        <input type="month" id="filterMonth" onchange="renderAllReports()" title="Lọc theo tháng" />
+        <button type="button" class="btn-secondary" onclick="resetFilters()">Xem tất cả ngày</button>
       </div>
 
       <!-- Thẻ tổng hợp theo từng nhân viên -->
       <div class="staff-stats-grid" id="staffStatsGrid"></div>
 
-      <!-- Bảng chi tiết từng lượt làm -->
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Ngày / Giờ cụ thể</th>
-              <th>Nhân viên</th>
-              <th>Dịch vụ thực hiện (Chi tiết hoa hồng)</th>
-              <th>Thành tiền</th>
-              <th>Hoa hồng NV</th>
-              <th>Về tiệm</th>
-              <th>Xóa</th>
-            </tr>
-          </thead>
-          <tbody id="historyTableBody"></tbody>
-        </table>
+      <!-- 3 TAB BÁO CÁO QUẢN LÝ -->
+      <div class="report-tabs">
+        <button type="button" class="report-tab-btn active" onclick="switchReportTab('paneDaily', this)">
+          📅 1. Thống Kê Theo Ngày
+        </button>
+        <button type="button" class="report-tab-btn" onclick="switchReportTab('paneRecords', this)">
+          📋 2. Chi Tiết Ca Làm (Có nút Sửa/Xóa)
+        </button>
+        <button type="button" class="report-tab-btn" onclick="switchReportTab('paneAudit', this)">
+          🕵️ 3. Lịch Sử Điền / Sửa / Xóa (<span id="auditCountBadge">0</span>)
+        </button>
+      </div>
+
+      <!-- PANE 1: THỐNG KÊ THEO NGÀY -->
+      <div class="report-pane active" id="paneDaily">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ngày/Tháng/Năm</th>
+                <th>Số lượt khách</th>
+                <th>Chi tiết Nhân viên trong ngày (Trung • Thịnh • Quân)</th>
+                <th>Tổng Doanh Thu Ngày</th>
+                <th>Tổng Hoa Hồng NV</th>
+                <th>Thực Thu Về Tiệm</th>
+                <th>Vết Sửa/Xóa</th>
+              </tr>
+            </thead>
+            <tbody id="dailyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PANE 2: CHI TIẾT TỪNG CA LÀM (KỂ CẢ ĐƠN ĐÃ XÓA ĐỂ SỬA) -->
+      <div class="report-pane" id="paneRecords">
+        <div class="cfg-help" style="margin-bottom:8px;">
+          💡 <b>Quy tắc chống thất thoát:</b> Khi nhân viên bấm <b>Sửa</b> hoặc <b>Xóa để nhập lại</b>, đơn cũ <u>không bao giờ bị mất</u> mà chuyển sang màu đỏ (<i>ĐÃ XÓA / HỦY</i> - không cộng trùng tiền) kèm lý do và giờ xóa để anh kiểm tra.
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ngày & Giờ điền</th>
+                <th>Nhân viên</th>
+                <th>Dịch vụ thực hiện & Lịch sử chỉnh sửa</th>
+                <th>Thành tiền</th>
+                <th>Hoa hồng NV</th>
+                <th>Về tiệm</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PANE 3: NHẬT KÝ KIỂM TOÁN (AUDIT LOG MỌI THAO TÁC ĐIỀN / SỬA / XÓA) -->
+      <div class="report-pane" id="paneAudit">
+        <div class="cfg-help" style="margin-bottom:8px;">
+          🕵️ <b>Nhật ký hộp đen:</b> Ghi lại 100% thời điểm từng người bấm <b>Điền mới</b>, <b>Sửa đơn</b> (so sánh nội dung cũ & mới), hoặc <b>Xóa đơn</b>. Nhân viên không thể xóa bảng này.
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Thời điểm thao tác</th>
+                <th>Hành động</th>
+                <th>Nhân viên</th>
+                <th>Nội dung chi tiết (Trước & Sau khi Sửa / Xóa)</th>
+                <th>Lý do Sửa / Xóa</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. DỮ LIỆU MENU GỐC FRESCO BARBER HANOI (TỪ 2 ẢNH TRONG C:\Tiktok)
+    // 1. CẤU HÌNH CLOUD REALTIME & MENU GỐC FRESCO BARBER HANOI
     // =========================================================================
+    const CLOUD_API_URL = "https://api.restful-api.dev/objects/ff808181a09d98f701a22141687b6eae";
+
     const DEFAULT_SERVICES = [
-      // NHÓM 1: BẢNG GIÁ CẮT - RÂU - WAX - RÁY TAI (Mặc định Hoa hồng 30%)
-      {
-        id: "basic_haircut",
-        cat: "cut",
-        catTitle: "✂️ CẮT TÓC • CẠO RÂU • WAX • RÁY TAI",
-        nameVi: "Cắt tóc nam cơ bản",
-        nameEn: "Basic Man Haircut",
-        priceVi: 200000,
-        priceEn: 250000,
-        commRate: 30
-      },
-      {
-        id: "haircut_beard",
-        cat: "cut",
-        catTitle: "✂️ CẮT TÓC • CẠO RÂU • WAX • RÁY TAI",
-        nameVi: "Cắt tóc & Tỉa râu",
-        nameEn: "Haircut and Beard",
-        priceVi: 300000,
-        priceEn: 350000,
-        commRate: 30
-      },
-      {
-        id: "beard_trim",
-        cat: "cut",
-        catTitle: "✂️ CẮT TÓC • CẠO RÂU • WAX • RÁY TAI",
-        nameVi: "Cạo mặt / Tỉa râu",
-        nameEn: "Beard Trim",
-        priceVi: 100000,
-        priceEn: 150000,
-        commRate: 30
-      },
-      {
-        id: "hot_shave_massage",
-        cat: "cut",
-        catTitle: "✂️ CẮT TÓC • CẠO RÂU • WAX • RÁY TAI",
-        nameVi: "Cạo khăn nóng & Massage cổ vai gáy",
-        nameEn: "Hot Shave & Neck Shoulder Massage",
-        priceVi: 200000,
-        priceEn: 250000,
-        commRate: 30
-      },
-      {
-        id: "nose_wax",
-        cat: "cut",
-        catTitle: "✂️ CẮT TÓC • CẠO RÂU • WAX • RÁY TAI",
-        nameVi: "Wax lông mũi",
-        nameEn: "Nose Wax",
-        priceVi: 50000,
-        priceEn: 50000,
-        commRate: 30
-      },
-      {
-        id: "ear_wax",
-        cat: "cut",
-        catTitle: "✂️ CẮT TÓC • CẠO RÂU • WAX • RÁY TAI",
-        nameVi: "Wax lông tai",
-        nameEn: "Ear Wax",
-        priceVi: 50000,
-        priceEn: 50000,
-        commRate: 30
-      },
-      {
-        id: "taking_earwax",
-        cat: "cut",
-        catTitle: "✂️ CẮT TÓC • CẠO RÂU • WAX • RÁY TAI",
-        nameVi: "Lấy ráy tai (100K - 150K)",
-        nameEn: "Taking Earwax (100K - 150K)",
-        priceVi: 100000,
-        priceEn: 150000,
-        commRate: 30,
-        quickPrices: [100000, 120000, 150000]
-      },
-      {
-        id: "eyebrows_trim",
-        cat: "cut",
-        catTitle: "✂️ CẮT TÓC • CẠO RÂU • WAX • RÁY TAI",
-        nameVi: "Tỉa lông mày",
-        nameEn: "Eyebrows Trimming",
-        priceVi: 50000,
-        priceEn: 50000,
-        commRate: 30
-      },
+      // NHÓM 1: CẮT - RÂU - WAX - RÁY TAI (30%)
+      { id: "basic_haircut", cat: "cut", nameVi: "Cắt tóc nam cơ bản", nameEn: "Basic Man Haircut", priceVi: 200000, priceEn: 250000, commRate: 30 },
+      { id: "haircut_beard", cat: "cut", nameVi: "Cắt tóc & Tỉa râu", nameEn: "Haircut and Beard", priceVi: 300000, priceEn: 350000, commRate: 30 },
+      { id: "beard_trim", cat: "cut", nameVi: "Cạo mặt / Tỉa râu", nameEn: "Beard Trim", priceVi: 100000, priceEn: 150000, commRate: 30 },
+      { id: "hot_shave_massage", cat: "cut", nameVi: "Cạo khăn nóng & Massage cổ vai gáy", nameEn: "Hot Shave & Neck Shoulder Massage", priceVi: 200000, priceEn: 250000, commRate: 30 },
+      { id: "nose_wax", cat: "cut", nameVi: "Wax lông mũi", nameEn: "Nose Wax", priceVi: 50000, priceEn: 50000, commRate: 30 },
+      { id: "ear_wax", cat: "cut", nameVi: "Wax lông tai", nameEn: "Ear Wax", priceVi: 50000, priceEn: 50000, commRate: 30 },
+      { id: "taking_earwax", cat: "cut", nameVi: "Lấy ráy tai (100K - 150K)", nameEn: "Taking Earwax (100K - 150K)", priceVi: 100000, priceEn: 150000, commRate: 30, quickPrices: [100000, 120000, 150000] },
+      { id: "eyebrows_trim", cat: "cut", nameVi: "Tỉa lông mày", nameEn: "Eyebrows Trimming", priceVi: 50000, priceEn: 50000, commRate: 30 },
 
-      // NHÓM 2: HOÁ CHẤT / CHEMICAL (Mặc định Hoa hồng 35%)
-      {
-        id: "hair_dye",
-        cat: "chem",
-        catTitle: "🧪 HOÁ CHẤT / CHEMICAL (600K+)",
-        nameVi: "Nhuộm tóc (600K+)",
-        nameEn: "Hair Dye (600K+)",
-        priceVi: 600000,
-        priceEn: 600000,
-        commRate: 35,
-        quickPrices: [600000, 700000, 800000, 1000000, 1200000]
-      },
-      {
-        id: "hair_bleach",
-        cat: "chem",
-        catTitle: "🧪 HOÁ CHẤT / CHEMICAL (600K+)",
-        nameVi: "Tẩy tóc (600K+)",
-        nameEn: "Hair Bleach (600K+)",
-        priceVi: 600000,
-        priceEn: 600000,
-        commRate: 35,
-        quickPrices: [600000, 700000, 800000, 1000000, 1200000]
-      },
-      {
-        id: "hair_perm",
-        cat: "chem",
-        catTitle: "🧪 HOÁ CHẤT / CHEMICAL (600K+)",
-        nameVi: "Uốn - Ép tóc (600K+)",
-        nameEn: "Hair Perm - Straighten (600K+)",
-        priceVi: 600000,
-        priceEn: 600000,
-        commRate: 35,
-        quickPrices: [600000, 700000, 800000, 1000000, 1200000]
-      },
-      {
-        id: "down_perm",
-        cat: "chem",
-        catTitle: "🧪 HOÁ CHẤT / CHEMICAL (600K+)",
-        nameVi: "Ép Side (600K+)",
-        nameEn: "Down Perm (600K+)",
-        priceVi: 600000,
-        priceEn: 600000,
-        commRate: 35,
-        quickPrices: [300000, 400000, 600000, 700000, 800000]
-      },
+      // NHÓM 2: HOÁ CHẤT / CHEMICAL (35%)
+      { id: "hair_dye", cat: "chem", nameVi: "Nhuộm tóc (600K+)", nameEn: "Hair Dye (600K+)", priceVi: 600000, priceEn: 600000, commRate: 35, quickPrices: [600000, 700000, 800000, 1000000, 1200000] },
+      { id: "hair_bleach", cat: "chem", nameVi: "Tẩy tóc (600K+)", nameEn: "Hair Bleach (600K+)", priceVi: 600000, priceEn: 600000, commRate: 35, quickPrices: [600000, 700000, 800000, 1000000, 1200000] },
+      { id: "hair_perm", cat: "chem", nameVi: "Uốn - Ép tóc (600K+)", nameEn: "Hair Perm - Straighten (600K+)", priceVi: 600000, priceEn: 600000, commRate: 35, quickPrices: [600000, 700000, 800000, 1000000, 1200000] },
+      { id: "down_perm", cat: "chem", nameVi: "Ép Side (600K+)", nameEn: "Down Perm (600K+)", priceVi: 600000, priceEn: 600000, commRate: 35, quickPrices: [300000, 400000, 600000, 700000, 800000] },
 
-      // NHÓM 3: GỘI ĐẦU - MASSAGE - CHĂM SÓC DA (Mặc định Hoa hồng 30%)
-      {
-        id: "basic_washing_15",
-        cat: "wash",
-        catTitle: "💆 GỘI ĐẦU • MASSAGE • CHĂM SÓC DA",
-        nameVi: "Gội đầu cơ bản (15')",
-        nameEn: "Basic Washing (15')",
-        priceVi: 50000,
-        priceEn: 50000,
-        commRate: 30
-      },
-      {
-        id: "washing_massage_30",
-        cat: "wash",
-        catTitle: "💆 GỘI ĐẦU • MASSAGE • CHĂM SÓC DA",
-        nameVi: "Gội đầu & Massage cổ vai gáy (30')",
-        nameEn: "Washing & Neck Shoulders Massage (30')",
-        priceVi: 110000,
-        priceEn: 110000,
-        commRate: 30
-      },
-      {
-        id: "scalp_detox",
-        cat: "wash",
-        catTitle: "💆 GỘI ĐẦU • MASSAGE • CHĂM SÓC DA",
-        nameVi: "Thải độc da đầu",
-        nameEn: "Scalp Detox",
-        priceVi: 50000,
-        priceEn: 50000,
-        commRate: 30
-      },
-      {
-        id: "face_mask",
-        cat: "wash",
-        catTitle: "💆 GỘI ĐẦU • MASSAGE • CHĂM SÓC DA",
-        nameVi: "Đắp mặt nạ",
-        nameEn: "Face Mask",
-        priceVi: 30000,
-        priceEn: 30000,
-        commRate: 30
-      },
-      {
-        id: "exfoliating",
-        cat: "wash",
-        catTitle: "💆 GỘI ĐẦU • MASSAGE • CHĂM SÓC DA",
-        nameVi: "Tẩy da chết",
-        nameEn: "Exfoliating",
-        priceVi: 30000,
-        priceEn: 30000,
-        commRate: 30
-      },
-      {
-        id: "peeling_blackheads",
-        cat: "wash",
-        catTitle: "💆 GỘI ĐẦU • MASSAGE • CHĂM SÓC DA",
-        nameVi: "Lột mụn đầu đen",
-        nameEn: "Peeling (Blackheads)",
-        priceVi: 50000,
-        priceEn: 50000,
-        commRate: 30
-      },
-      {
-        id: "women_washing",
-        cat: "wash",
-        catTitle: "💆 GỘI ĐẦU • MASSAGE • CHĂM SÓC DA",
-        nameVi: "Gội đầu nữ",
-        nameEn: "Women Washing",
-        priceVi: 150000,
-        priceEn: 150000,
-        commRate: 30
-      }
+      // NHÓM 3: GỘI ĐẦU - MASSAGE - CHĂM SÓC DA (30%)
+      { id: "basic_washing_15", cat: "wash", nameVi: "Gội đầu cơ bản (15')", nameEn: "Basic Washing (15')", priceVi: 50000, priceEn: 50000, commRate: 30 },
+      { id: "washing_massage_30", cat: "wash", nameVi: "Gội đầu & Massage cổ vai gáy (30')", nameEn: "Washing & Neck Shoulders Massage (30')", priceVi: 110000, priceEn: 110000, commRate: 30 },
+      { id: "scalp_detox", cat: "wash", nameVi: "Thải độc da đầu", nameEn: "Scalp Detox", priceVi: 50000, priceEn: 50000, commRate: 30 },
+      { id: "face_mask", cat: "wash", nameVi: "Đắp mặt nạ", nameEn: "Face Mask", priceVi: 30000, priceEn: 30000, commRate: 30 },
+      { id: "exfoliating", cat: "wash", nameVi: "Tẩy da chết", nameEn: "Exfoliating", priceVi: 30000, priceEn: 30000, commRate: 30 },
+      { id: "peeling_blackheads", cat: "wash", nameVi: "Lột mụn đầu đen", nameEn: "Peeling (Blackheads)", priceVi: 50000, priceEn: 50000, commRate: 30 },
+      { id: "women_washing", cat: "wash", nameVi: "Gội đầu nữ", nameEn: "Women Washing", priceVi: 150000, priceEn: 150000, commRate: 30 }
     ];
 
     const DEFAULT_STAFF = ["Trung", "Thịnh", "Quân"];
 
-    // Trạng thái ứng dụng
-    let priceMode = "vi"; // 'vi' hoặc 'en'
+    let priceMode = "vi";
     let servicesData = [];
     let staffList = [];
-    let selectedMap = {}; // { serviceId: { checked: true, customPrice: number, qty: number } }
+    let selectedMap = {};
     let historyRecords = [];
+    let auditLogs = [];
+    let editingRecordId = null;
 
     // =========================================================================
-    // 2. KHỞI TẠO & ĐỒNG HỒ THỜI GIAN THỰC
+    // 2. KHỞI TẠO & ĐỒNG BỘ ĐÁM MÂY (CLOUD SYNC)
     // =========================================================================
-    window.addEventListener("DOMContentLoaded", () => {
+    window.addEventListener("DOMContentLoaded", async () => {
       loadStorageData();
       initLiveClock();
       setNowDateTime();
       renderStaffOptions();
       renderServicesChecklist();
       renderConfigServiceTable();
-      renderHistoryAndStats();
+      renderAllReports();
+      await syncFromCloud(false);
+      // Tự động cập nhật dữ liệu mới từ các máy điện thoại khác mỗi 12 giây
+      setInterval(() => syncFromCloud(false), 12000);
     });
 
     function formatVND(num) {
       return Number(num || 0).toLocaleString("vi-VN") + " đ";
     }
 
+    function getNowParts(customDateObj) {
+      const now = customDateObj || new Date();
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const min = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      return {
+        dateStr: `${dd}/${mm}/${yyyy}`,
+        isoDate: `${yyyy}-${mm}-${dd}`,
+        monthYearStr: `${yyyy}-${mm}`,
+        timeStr: `${hh}:${min}:${ss}`,
+        fullTimestamp: `${dd}/${mm}/${yyyy} ${hh}:${min}:${ss}`
+      };
+    }
+
     function initLiveClock() {
       const days = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
       function tick() {
         const now = new Date();
-        const dName = days[now.getDay()];
-        const dd = String(now.getDate()).padStart(2, "0");
-        const mm = String(now.getMonth() + 1).padStart(2, "0");
-        const yyyy = now.getFullYear();
-        const hh = String(now.getHours()).padStart(2, "0");
-        const min = String(now.getMinutes()).padStart(2, "0");
-        const ss = String(now.getSeconds()).padStart(2, "0");
+        const p = getNowParts(now);
         document.getElementById("liveClockText").textContent =
-          `${dName}, Ngày ${dd}/${mm}/${yyyy} — ${hh}:${min}:${ss}`;
+          `${days[now.getDay()]}, Ngày ${p.dateStr} — ${p.timeStr}`;
       }
       tick();
       setInterval(tick, 1000);
@@ -1366,60 +1138,101 @@
     function setNowDateTime() {
       const now = new Date();
       const tzOffset = now.getTimezoneOffset() * 60000;
-      const localISOTime = new Date(now - tzOffset).toISOString().slice(0, 19);
-      document.getElementById("workDateTime").value = localISOTime;
+      document.getElementById("workDateTime").value = new Date(now - tzOffset).toISOString().slice(0, 19);
     }
 
-    // =========================================================================
-    // 3. LƯU & ĐỌC CẤU HÌNH LOCALSTORAGE
-    // =========================================================================
     function loadStorageData() {
       try {
-        const savedServices = localStorage.getItem("fresco_services_v22");
+        const savedServices = localStorage.getItem("fresco_services_v23");
         servicesData = savedServices ? JSON.parse(savedServices) : JSON.parse(JSON.stringify(DEFAULT_SERVICES));
 
-        const savedStaff = localStorage.getItem("fresco_staff_v22");
+        const savedStaff = localStorage.getItem("fresco_staff_v23");
         staffList = savedStaff ? JSON.parse(savedStaff) : [...DEFAULT_STAFF];
 
-        const savedHistory = localStorage.getItem("fresco_history_v22");
+        const savedHistory = localStorage.getItem("fresco_history_v23");
         historyRecords = savedHistory ? JSON.parse(savedHistory) : [];
 
-        const savedCfg = JSON.parse(localStorage.getItem("fresco_connect_cfg_v22") || "{}");
+        const savedAudit = localStorage.getItem("fresco_audit_v23");
+        auditLogs = savedAudit ? JSON.parse(savedAudit) : [];
+
+        const savedCfg = JSON.parse(localStorage.getItem("fresco_connect_cfg_v23") || "{}");
         document.getElementById("cfgSheetWebhook").value = savedCfg.sheetWebhook || "";
-        document.getElementById("cfgFormUrl").value = savedCfg.formUrl || "";
-        document.getElementById("cfgEntryTime").value = savedCfg.entryTime || "";
-        document.getElementById("cfgEntryStaff").value = savedCfg.entryStaff || "";
-        document.getElementById("cfgEntryServices").value = savedCfg.entryServices || "";
-        document.getElementById("cfgEntryTotal").value = savedCfg.entryTotal || "";
-        document.getElementById("cfgEntryComm").value = savedCfg.entryComm || "";
-        document.getElementById("cfgEntryNote").value = savedCfg.entryNote || "";
       } catch (e) {
         servicesData = JSON.parse(JSON.stringify(DEFAULT_SERVICES));
         staffList = [...DEFAULT_STAFF];
         historyRecords = [];
+        auditLogs = [];
+      }
+    }
+
+    function saveLocalState() {
+      localStorage.setItem("fresco_history_v23", JSON.stringify(historyRecords));
+      localStorage.setItem("fresco_audit_v23", JSON.stringify(auditLogs));
+    }
+
+    async function syncFromCloud(showMsg) {
+      try {
+        const res = await fetch(CLOUD_API_URL + "?t=" + Date.now());
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json && json.data) {
+          const cloudRecords = Array.isArray(json.data.records) ? json.data.records : [];
+          const cloudAudit = Array.isArray(json.data.auditLogs) ? json.data.auditLogs : [];
+
+          // Hợp nhất dữ liệu Cloud và máy hiện tại theo ID để không bao giờ mất đơn
+          const mapRec = {};
+          [...historyRecords, ...cloudRecords].forEach(r => {
+            if (!r || !r.id) return;
+            if (!mapRec[r.id] || (r.updatedAtMs || 0) >= (mapRec[r.id].updatedAtMs || 0)) {
+              mapRec[r.id] = r;
+            }
+          });
+          historyRecords = Object.values(mapRec).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+
+          const mapAud = {};
+          [...auditLogs, ...cloudAudit].forEach(a => {
+            if (a && a.auditId) mapAud[a.auditId] = a;
+          });
+          auditLogs = Object.values(mapAud).sort((a, b) => (b.timeMs || 0) - (a.timeMs || 0));
+
+          saveLocalState();
+          renderAllReports();
+          if (showMsg) showToast("☁️ Đã đồng bộ dữ liệu mới nhất từ tất cả thiết bị!", "success");
+        }
+      } catch (e) {
+        console.warn("Cloud sync offline, dùng dữ liệu máy:", e);
+      }
+    }
+
+    async function pushToCloud() {
+      saveLocalState();
+      try {
+        await fetch(CLOUD_API_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: "fresco_barber_v22_db",
+            data: {
+              updatedAt: new Date().toISOString(),
+              records: historyRecords,
+              auditLogs: auditLogs
+            }
+          })
+        });
+      } catch (e) {
+        console.warn("Không thể đẩy lên Cloud lúc này:", e);
       }
     }
 
     function saveAllConfig() {
       const cfg = {
-        sheetWebhook: document.getElementById("cfgSheetWebhook").value.trim(),
-        formUrl: document.getElementById("cfgFormUrl").value.trim(),
-        entryTime: document.getElementById("cfgEntryTime").value.trim(),
-        entryStaff: document.getElementById("cfgEntryStaff").value.trim(),
-        entryServices: document.getElementById("cfgEntryServices").value.trim(),
-        entryTotal: document.getElementById("cfgEntryTotal").value.trim(),
-        entryComm: document.getElementById("cfgEntryComm").value.trim(),
-        entryNote: document.getElementById("cfgEntryNote").value.trim()
+        sheetWebhook: document.getElementById("cfgSheetWebhook").value.trim()
       };
-      localStorage.setItem("fresco_connect_cfg_v22", JSON.stringify(cfg));
-    }
-
-    function saveServicesData() {
-      localStorage.setItem("fresco_services_v22", JSON.stringify(servicesData));
+      localStorage.setItem("fresco_connect_cfg_v23", JSON.stringify(cfg));
     }
 
     // =========================================================================
-    // 4. QUẢN LÝ NHÂN VIÊN & DỊCH VỤ
+    // 3. NHÂN VIÊN & DỊCH VỤ
     // =========================================================================
     function renderStaffOptions() {
       const select = document.getElementById("staffSelect");
@@ -1429,7 +1242,7 @@
       select.innerHTML = staffList.map(name => `<option value="${name}">${name}</option>`).join("");
       if (currentVal && staffList.includes(currentVal)) select.value = currentVal;
 
-      filterSelect.innerHTML = `<option value="ALL">👤 Tất cả nhân viên</option>` +
+      filterSelect.innerHTML = `<option value="ALL">👤 Tất cả nhân viên (${staffList.join(", ")})</option>` +
         staffList.map(name => `<option value="${name}">${name}</option>`).join("");
 
       document.getElementById("cfgStaffTextarea").value = staffList.join("\n");
@@ -1438,13 +1251,11 @@
     function saveStaffList() {
       const raw = document.getElementById("cfgStaffTextarea").value;
       const list = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-      if (list.length === 0) {
-        showToast("Vui lòng nhập ít nhất 1 tên nhân viên!", "error");
-        return;
-      }
+      if (list.length === 0) return;
       staffList = list;
-      localStorage.setItem("fresco_staff_v22", JSON.stringify(staffList));
+      localStorage.setItem("fresco_staff_v23", JSON.stringify(staffList));
       renderStaffOptions();
+      renderAllReports();
       showToast("✅ Đã cập nhật danh sách nhân viên!", "success");
     }
 
@@ -1453,13 +1264,11 @@
       document.getElementById("modeBtnVI").classList.toggle("active", mode === "vi");
       document.getElementById("modeBtnEN").classList.toggle("active", mode === "en");
 
-      // Cập nhật lại giá mặc định cho các mục chưa bị sửa tay đặc biệt
       servicesData.forEach(srv => {
         if (selectedMap[srv.id]) {
           selectedMap[srv.id].customPrice = mode === "vi" ? srv.priceVi : srv.priceEn;
         }
       });
-
       renderServicesChecklist();
       recalculateSummary();
     }
@@ -1467,17 +1276,15 @@
     function renderServicesChecklist() {
       const container = document.getElementById("servicesContainer");
       const groups = [
-        { key: "cut", title: "✂️ CẮT TÓC • CẠO RÂU • WAX • LẤY RÁY TAI", badge: "Hoa hồng nhóm Cắt" },
-        { key: "chem", title: "🧪 HOÁ CHẤT / CHEMICAL (NHUỘM • TẨY • UỐN • ÉP SIDE)", badge: "Hoa hồng nhóm Hóa chất" },
-        { key: "wash", title: "💆 GỘI ĐẦU • MASSAGE CỔ VAI GÁY • CHĂM SÓC DA", badge: "Hoa hồng nhóm Gội & Massage" }
+        { key: "cut", title: "✂️ CẮT TÓC • CẠO RÂU • WAX • LẤY RÁY TAI" },
+        { key: "chem", title: "🧪 HOÁ CHẤT / CHEMICAL (NHUỘM • TẨY • UỐN • ÉP SIDE)" },
+        { key: "wash", title: "💆 GỘI ĐẦU • MASSAGE CỔ VAI GÁY • CHĂM SÓC DA" }
       ];
 
       let html = "";
       groups.forEach(grp => {
         const items = servicesData.filter(s => s.cat === grp.key);
         if (items.length === 0) return;
-
-        // Lấy % hoa hồng phổ biến của nhóm để hiển thị trên badge
         const sampleRate = items[0].commRate;
 
         html += `
@@ -1503,8 +1310,7 @@
             quickBtnsHtml = `<div class="srv-quick-prices" onclick="event.stopPropagation()">` +
               srv.quickPrices.map(qp =>
                 `<button type="button" class="quick-p-btn" onclick="setQuickPrice('${srv.id}', ${qp})">${qp / 1000}K</button>`
-              ).join("") +
-              `</div>`;
+              ).join("") + `</div>`;
           }
 
           html += `
@@ -1525,7 +1331,7 @@
 
               <div class="srv-controls" onclick="event.stopPropagation()">
                 <div class="srv-input-group">
-                  <span>Giá thu:</span>
+                  <span>Giá:</span>
                   <input type="number" step="10000" value="${activePrice}" onchange="updateServiceCustomPrice('${srv.id}', this.value)" oninput="updateServiceCustomPrice('${srv.id}', this.value)" />
                 </div>
                 <div class="srv-input-group">
@@ -1556,11 +1362,7 @@
       if (selectedMap[srvId] && selectedMap[srvId].checked) {
         delete selectedMap[srvId];
       } else {
-        selectedMap[srvId] = {
-          checked: true,
-          customPrice: defaultPrice,
-          qty: 1
-        };
+        selectedMap[srvId] = { checked: true, customPrice: defaultPrice, qty: 1 };
       }
       renderServicesChecklist();
     }
@@ -1611,9 +1413,6 @@
       renderServicesChecklist();
     }
 
-    // =========================================================================
-    // 5. TÍNH TOÁN TỔNG TIỀN & HOA HỒNG TỨC THÌ
-    // =========================================================================
     function getCalculationResult() {
       let totalRevenue = 0;
       let totalCommission = 0;
@@ -1671,98 +1470,20 @@
     }
 
     // =========================================================================
-    // 6. CẤU HÌNH BẢNG GIÁ & % HOA HỒNG TRONG PANEL ADMIN
-    // =========================================================================
-    function renderConfigServiceTable() {
-      const tbody = document.getElementById("cfgServiceTableBody");
-      tbody.innerHTML = servicesData.map((srv, idx) => `
-        <tr>
-          <td><input type="text" value="${srv.nameVi}" onchange="updateCfgService(${idx}, 'nameVi', this.value)" style="padding:6px 8px; font-size:12.5px;" /></td>
-          <td><input type="number" step="10000" value="${srv.priceVi}" onchange="updateCfgService(${idx}, 'priceVi', this.value)" style="padding:6px 8px; font-size:12.5px; width:105px;" /></td>
-          <td><input type="number" step="10000" value="${srv.priceEn}" onchange="updateCfgService(${idx}, 'priceEn', this.value)" style="padding:6px 8px; font-size:12.5px; width:105px;" /></td>
-          <td><input type="number" step="1" value="${srv.commRate}" onchange="updateCfgService(${idx}, 'commRate', this.value)" style="padding:6px 8px; font-size:12.5px; width:75px; color:#34d399; font-weight:700;" /></td>
-        </tr>
-      `).join("");
-    }
-
-    function updateCfgService(idx, field, val) {
-      if (!servicesData[idx]) return;
-      if (field === "nameVi") {
-        servicesData[idx].nameVi = val.trim();
-      } else {
-        servicesData[idx][field] = Number(val) || 0;
-      }
-      saveServicesData();
-      renderServicesChecklist();
-    }
-
-    function applyBulkCommission(catKey, newRate) {
-      const rate = Number(newRate) || 0;
-      servicesData.forEach(s => {
-        if (s.cat === catKey) s.commRate = rate;
-      });
-      saveServicesData();
-      renderConfigServiceTable();
-      renderServicesChecklist();
-      showToast(`✅ Đã cập nhật hoa hồng nhóm thành ${rate}%`, "success");
-    }
-
-    function addNewCustomService() {
-      const name = prompt("Nhập tên dịch vụ hoặc sản phẩm mới (VD: Sáp vuốt tóc / Uốn Premlock):");
-      if (!name) return;
-      const price = Number(prompt("Nhập đơn giá (VNĐ, VD: 250000):", "200000")) || 200000;
-      const comm = Number(prompt("Nhập % Hoa hồng cho nhân viên (VD: 30):", "30")) || 30;
-
-      servicesData.push({
-        id: "custom_" + Date.now(),
-        cat: "cut",
-        catTitle: "✂️ CẮT TÓC • CẠO RÂU • WAX • RÁY TAI",
-        nameVi: name.trim(),
-        nameEn: name.trim(),
-        priceVi: price,
-        priceEn: price,
-        commRate: comm
-      });
-      saveServicesData();
-      renderConfigServiceTable();
-      renderServicesChecklist();
-    }
-
-    function resetDefaultServices() {
-      if (!confirm("Khôi phục lại toàn bộ bảng giá gốc của FRESCO BARBER HANOI?")) return;
-      servicesData = JSON.parse(JSON.stringify(DEFAULT_SERVICES));
-      selectedMap = {};
-      saveServicesData();
-      renderConfigServiceTable();
-      renderServicesChecklist();
-    }
-
-    // =========================================================================
-    // 7. GỬI BÁO CÁO (GOOGLE SHEETS + GOOGLE FORM + LƯU LỊCH SỬ MÁY)
+    // 4. GỬI BÁO CÁO MỚI HOẶC CẬP NHẬT ĐƠN ĐANG SỬA (CÓ LƯU VẾT AUDIT LOG)
     // =========================================================================
     async function submitWorkRecord() {
       const calc = getCalculationResult();
       if (calc.details.length === 0) {
-        showToast("⚠️ Vui lòng tích chọn ít nhất 1 dịch vụ nhân viên đã làm ở mục 5!", "error");
+        showToast("⚠️ Vui lòng tích chọn ít nhất 1 dịch vụ ở mục 5!", "error");
         return;
       }
 
       const staffName = document.getElementById("staffSelect").value;
       const dtInputVal = document.getElementById("workDateTime").value;
       const dtObj = dtInputVal ? new Date(dtInputVal) : new Date();
-
-      const dd = String(dtObj.getDate()).padStart(2, "0");
-      const mm = String(dtObj.getMonth() + 1).padStart(2, "0");
-      const yyyy = dtObj.getFullYear();
-      const hh = String(dtObj.getHours()).padStart(2, "0");
-      const min = String(dtObj.getMinutes()).padStart(2, "0");
-      const ss = String(dtObj.getSeconds()).padStart(2, "0");
-
-      const dateStr = `${dd}/${mm}/${yyyy}`;
-      const isoDate = `${yyyy}-${mm}-${dd}`;
-      const monthYearStr = `${yyyy}-${mm}`;
-      const timeStr = `${hh}:${min}:${ss}`;
-      const fullTimestamp = `Ngày ${dateStr} lúc ${timeStr}`;
+      const parts = getNowParts(dtObj);
+      const actualNow = getNowParts(new Date());
 
       const priceModeLabel = priceMode === "vi" ? "Khách Việt (VN)" : "Khách Quốc Tế (EN)";
       const customerInfo = document.getElementById("customerInput").value.trim() || "Khách lẻ";
@@ -1773,330 +1494,633 @@
         `${d.nameVi}${d.qty > 1 ? " x" + d.qty : ""} (${formatVND(d.subTotal)} - HH ${d.commRate}%: ${formatVND(d.commAmt)})`
       ).join(" | ");
 
-      const payload = {
-        id: "rec_" + Date.now(),
-        fullTimestamp,
-        dateStr,
-        isoDate,
-        timeStr,
-        monthYearStr,
-        staffName,
-        priceModeLabel,
-        customerInfo,
-        paymentMethod,
-        servicesSummary,
-        serviceCount: calc.serviceCount,
-        totalRevenue: calc.totalRevenue,
-        totalCommission: calc.totalCommission,
-        netShopRevenue: calc.netShopRevenue,
-        notesOrLinks,
-        details: calc.details
-      };
-
       const btn = document.getElementById("btnSubmitMain");
       btn.disabled = true;
-      btn.textContent = "⏳ Đang gửi dữ liệu & lưu báo cáo...";
+      btn.textContent = "⏳ Đang đồng bộ dữ liệu...";
 
-      let sentRemote = [];
+      await syncFromCloud(false);
 
-      // 1) Gửi Google Sheets Webhook (nếu có cài)
-      const sheetWebhook = document.getElementById("cfgSheetWebhook").value.trim();
-      if (sheetWebhook) {
-        try {
-          await fetch(sheetWebhook, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
+      if (editingRecordId) {
+        // CHẾ ĐỘ SỬA ĐƠN CŨ -> Lưu lại nội dung trước và sau khi sửa vào Audit Log
+        const idx = historyRecords.findIndex(r => r.id === editingRecordId);
+        if (idx !== -1) {
+          const oldRec = historyRecords[idx];
+          const editReason = prompt("Nhập lý do sửa đơn này (bắt buộc để lưu lịch sử kiểm soát):", "Sửa lại dịch vụ / đơn giá");
+          if (editReason === null) {
+            btn.disabled = false;
+            btn.textContent = "💾 Lưu Cập Nhật Đơn Đang Sửa";
+            return;
+          }
+
+          const beforeText = `[${oldRec.staffName}] ${oldRec.servicesSummary} | Tổng: ${formatVND(oldRec.totalRevenue)} | HH: ${formatVND(oldRec.totalCommission)}`;
+          const afterText = `[${staffName}] ${servicesSummary} | Tổng: ${formatVND(calc.totalRevenue)} | HH: ${formatVND(calc.totalCommission)}`;
+
+          // Lưu lịch sử chỉnh sửa ngay trong đơn
+          const editHistoryArr = Array.isArray(oldRec.editHistory) ? oldRec.editHistory : [];
+          editHistoryArr.push({
+            editedAt: actualNow.fullTimestamp,
+            reason: editReason || "Không ghi lý do",
+            beforeText,
+            afterText
           });
-          sentRemote.push("Google Sheets");
-        } catch (err) {
-          console.error("Lỗi gửi Google Sheet:", err);
+
+          historyRecords[idx] = {
+            ...oldRec,
+            dateStr: parts.dateStr,
+            isoDate: parts.isoDate,
+            timeStr: parts.timeStr,
+            monthYearStr: parts.monthYearStr,
+            fullTimestamp: `Ngày ${parts.dateStr} lúc ${parts.timeStr}`,
+            staffName,
+            priceMode,
+            priceModeLabel,
+            customerInfo,
+            paymentMethod,
+            servicesSummary,
+            serviceCount: calc.serviceCount,
+            totalRevenue: calc.totalRevenue,
+            totalCommission: calc.totalCommission,
+            netShopRevenue: calc.netShopRevenue,
+            notesOrLinks,
+            details: calc.details,
+            status: "EDITED",
+            updatedAtMs: Date.now(),
+            editHistory: editHistoryArr
+          };
+
+          auditLogs.unshift({
+            auditId: "aud_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            timeMs: Date.now(),
+            actionTime: actualNow.fullTimestamp,
+            actionType: "✏️ SỬA ĐƠN",
+            staffName: staffName,
+            detailText: `TRƯỚC KHI SỬA: ${beforeText}  ===>  SAU KHI SỬA: ${afterText}`,
+            reason: editReason || "Sửa thông tin"
+          });
+        }
+        cancelEditMode();
+      } else {
+        // TẠO ĐƠN MỚI
+        const newRec = {
+          id: "rec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          createdAtMs: Date.now(),
+          updatedAtMs: Date.now(),
+          fullTimestamp: `Ngày ${parts.dateStr} lúc ${parts.timeStr}`,
+          submittedRealTime: actualNow.fullTimestamp,
+          dateStr: parts.dateStr,
+          isoDate: parts.isoDate,
+          timeStr: parts.timeStr,
+          monthYearStr: parts.monthYearStr,
+          staffName,
+          priceMode,
+          priceModeLabel,
+          customerInfo,
+          paymentMethod,
+          servicesSummary,
+          serviceCount: calc.serviceCount,
+          totalRevenue: calc.totalRevenue,
+          totalCommission: calc.totalCommission,
+          netShopRevenue: calc.netShopRevenue,
+          notesOrLinks,
+          details: calc.details,
+          status: "ACTIVE", // ACTIVE | EDITED | DELETED
+          editHistory: []
+        };
+
+        historyRecords.unshift(newRec);
+
+        auditLogs.unshift({
+          auditId: "aud_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          timeMs: Date.now(),
+          actionTime: actualNow.fullTimestamp,
+          actionType: "➕ ĐIỀN MỚI",
+          staffName: staffName,
+          detailText: `Điền ca làm (${parts.dateStr} ${parts.timeStr}): ${servicesSummary} | Tổng thu: ${formatVND(calc.totalRevenue)} | Hoa hồng: +${formatVND(calc.totalCommission)}`,
+          reason: "Điền mới sau khi làm khách"
+        });
+
+        // Gửi thêm tới Google Sheet Webhook nếu có cài
+        const sheetWebhook = document.getElementById("cfgSheetWebhook").value.trim();
+        if (sheetWebhook) {
+          try {
+            fetch(sheetWebhook, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(newRec)
+            });
+          } catch (err) {}
         }
       }
 
-      // 2) Gửi Google Form (nếu có cài)
-      const rawFormUrl = document.getElementById("cfgFormUrl").value.trim();
-      if (rawFormUrl) {
-        try {
-          const actionUrl = rawFormUrl.replace(/\/viewform.*$/, "/formResponse");
-          const formData = new URLSearchParams();
-          const eTime = document.getElementById("cfgEntryTime").value.trim();
-          const eStaff = document.getElementById("cfgEntryStaff").value.trim();
-          const eSrv = document.getElementById("cfgEntryServices").value.trim();
-          const eTotal = document.getElementById("cfgEntryTotal").value.trim();
-          const eComm = document.getElementById("cfgEntryComm").value.trim();
-          const eNote = document.getElementById("cfgEntryNote").value.trim();
+      await pushToCloud();
 
-          if (eTime) formData.append(eTime, fullTimestamp);
-          if (eStaff) formData.append(eStaff, staffName);
-          if (eSrv) formData.append(eSrv, servicesSummary);
-          if (eTotal) formData.append(eTotal, String(calc.totalRevenue));
-          if (eComm) formData.append(eComm, String(calc.totalCommission));
-          if (eNote) formData.append(eNote, `${customerInfo} | ${paymentMethod} | ${notesOrLinks}`);
-
-          await fetch(actionUrl, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: formData.toString()
-          });
-          sentRemote.push("Google Form");
-        } catch (err) {
-          console.error("Lỗi gửi Google Form:", err);
-        }
-      }
-
-      // 3) Lưu vào Bảng Kiểm Soát trên máy
-      historyRecords.unshift(payload);
-      localStorage.setItem("fresco_history_v22", JSON.stringify(historyRecords));
-
-      // Reset form cho lượt khách tiếp theo
       selectedMap = {};
       document.getElementById("customerInput").value = "";
       document.getElementById("linksTextarea").value = "";
-      updateLinkCount();
       setNowDateTime();
       renderServicesChecklist();
-      renderHistoryAndStats();
+      renderAllReports();
 
       btn.disabled = false;
       btn.textContent = "🚀 Gửi Báo Cáo & Tính Hoa Hồng";
 
-      const remoteNotice = sentRemote.length
-        ? ` (Đã đồng bộ lên ${sentRemote.join(" & ")})`
-        : " (Đã lưu vào Bảng kiểm soát bên dưới)";
-
       showToast(
-        `✅ Đã ghi nhận lúc ${fullTimestamp} cho <b>${staffName}</b>!<br/>` +
-        `• Tổng thu: <b>${formatVND(payload.totalRevenue)}</b> | Hoa hồng NV: <b>+${formatVND(payload.totalCommission)}</b>${remoteNotice}`,
+        `✅ Đã lưu & đồng bộ lên Bảng Tính Cloud cho <b>${staffName}</b>!<br/>` +
+        `• Tổng thu: <b>${formatVND(calc.totalRevenue)}</b> | Hoa hồng NV: <b>+${formatVND(calc.totalCommission)}</b>`,
         "success"
       );
     }
 
     // =========================================================================
-    // 8. BẢNG THỐNG KÊ & KIỂM SOÁT NHÂN VIÊN THEO NGÀY / THÁNG
+    // 5. CHỨC NĂNG SỬA ĐƠN & XÓA ĐƠN (KHÔNG MẤT DẤU LỊCH SỬ)
     // =========================================================================
-    function renderHistoryAndStats() {
-      const staffFilter = document.getElementById("filterStaff").value;
-      const dateFilter = document.getElementById("filterDate").value;   // yyyy-mm-dd
-      const monthFilter = document.getElementById("filterMonth").value; // yyyy-mm
+    function startEditRecord(recId) {
+      const rec = historyRecords.find(r => r.id === recId);
+      if (!rec) return;
 
-      const filtered = historyRecords.filter(r => {
+      editingRecordId = recId;
+      document.getElementById("staffSelect").value = rec.staffName;
+      document.getElementById("customerInput").value = rec.customerInfo || "";
+      document.getElementById("paymentSelect").value = rec.paymentMethod || "Chuyển khoản";
+      document.getElementById("linksTextarea").value = rec.notesOrLinks || "";
+      setPriceMode(rec.priceMode || "vi");
+
+      selectedMap = {};
+      if (Array.isArray(rec.details)) {
+        rec.details.forEach(d => {
+          selectedMap[d.id] = {
+            checked: true,
+            customPrice: d.unitPrice,
+            qty: d.qty || 1
+          };
+        });
+      }
+      renderServicesChecklist();
+
+      document.getElementById("editModeBanner").classList.add("active");
+      document.getElementById("editModeText").innerHTML =
+        `✏️ Đang sửa đơn của <b>${rec.staffName}</b> (Ngày ${rec.dateStr} ${rec.timeStr}). Mọi thay đổi sẽ được ghi vào Lịch sử Sửa/Xóa.`;
+      document.getElementById("btnSubmitMain").textContent = "💾 Lưu Cập Nhật Đơn Đang Sửa";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function cancelEditMode() {
+      editingRecordId = null;
+      selectedMap = {};
+      document.getElementById("editModeBanner").classList.remove("active");
+      document.getElementById("btnSubmitMain").textContent = "🚀 Gửi Báo Cáo & Tính Hoa Hồng";
+      renderServicesChecklist();
+    }
+
+    async function softDeleteRecord(recId) {
+      const rec = historyRecords.find(r => r.id === recId);
+      if (!rec) return;
+
+      const reason = prompt(
+        `⚠️ XÓA ĐƠN ĐỂ ĐIỀN LẠI:\nĐơn của ${rec.staffName} (${formatVND(rec.totalRevenue)}).\nNhập lý do xóa/hủy đơn này (Đơn sẽ chuyển sang trạng thái ĐÃ XÓA để chủ tiệm vẫn kiểm tra được lịch sử):`,
+        "Điền nhầm dịch vụ, xóa để điền lại"
+      );
+      if (reason === null) return;
+
+      const actualNow = getNowParts(new Date());
+      rec.status = "DELETED";
+      rec.deletedAt = actualNow.fullTimestamp;
+      rec.deleteReason = reason.trim() || "Không ghi lý do";
+      rec.updatedAtMs = Date.now();
+
+      auditLogs.unshift({
+        auditId: "aud_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        timeMs: Date.now(),
+        actionTime: actualNow.fullTimestamp,
+        actionType: "🗑️ XÓA / HỦY ĐƠN",
+        staffName: rec.staffName,
+        detailText: `ĐÃ XÓA ĐƠN (${rec.dateStr} ${rec.timeStr}): ${rec.servicesSummary} | Số tiền gốc: ${formatVND(rec.totalRevenue)} | Hoa hồng gốc: ${formatVND(rec.totalCommission)}`,
+        reason: rec.deleteReason
+      });
+
+      await pushToCloud();
+      renderAllReports();
+      showToast("🗑️ Đã đánh dấu Hủy/Xóa đơn và lưu vết vào Tab 'Lịch Sử Điền / Sửa / Xóa'!", "success");
+    }
+
+    async function restoreDeletedRecord(recId) {
+      const rec = historyRecords.find(r => r.id === recId);
+      if (!rec) return;
+      const actualNow = getNowParts(new Date());
+      rec.status = "EDITED";
+      rec.updatedAtMs = Date.now();
+
+      auditLogs.unshift({
+        auditId: "aud_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        timeMs: Date.now(),
+        actionTime: actualNow.fullTimestamp,
+        actionType: "♻️ KHÔI PHỤC ĐƠN",
+        staffName: rec.staffName,
+        detailText: `Khôi phục lại đơn đã xóa (${rec.dateStr} ${rec.timeStr}): ${rec.servicesSummary} | Tổng: ${formatVND(rec.totalRevenue)}`,
+        reason: "Khôi phục đơn"
+      });
+
+      await pushToCloud();
+      renderAllReports();
+    }
+
+    // =========================================================================
+    // 6. BÁO CÁO: 1. THỐNG KÊ THEO NGÀY | 2. CHI TIẾT CA LÀM | 3. LỊCH SỬ SỬA/XÓA
+    // =========================================================================
+    function renderAllReports() {
+      const staffFilter = document.getElementById("filterStaff").value;
+      const dateFilter = document.getElementById("filterDate").value;
+      const monthFilter = document.getElementById("filterMonth").value;
+
+      const filteredAll = historyRecords.filter(r => {
         if (staffFilter !== "ALL" && r.staffName !== staffFilter) return false;
         if (dateFilter && r.isoDate !== dateFilter) return false;
         if (monthFilter && r.monthYearStr !== monthFilter) return false;
         return true;
       });
 
-      // Tính thống kê theo từng nhân viên
+      // Chỉ tính doanh thu & hoa hồng cho các đơn ACTIVE hoặc EDITED (không cộng đơn DELETED)
+      const activeRecords = filteredAll.filter(r => r.status !== "DELETED");
+
+      // 6.1. Thẻ tổng kết từng nhân viên
       const statsByStaff = {};
-      filtered.forEach(r => {
-        if (!statsByStaff[r.staffName]) {
-          statsByStaff[r.staffName] = { bills: 0, services: 0, revenue: 0, commission: 0 };
+      staffList.forEach(name => {
+        if (staffFilter === "ALL" || staffFilter === name) {
+          statsByStaff[name] = { bills: 0, services: 0, revenue: 0, commission: 0, editedOrDeleted: 0 };
         }
-        statsByStaff[r.staffName].bills += 1;
-        statsByStaff[r.staffName].services += Number(r.serviceCount || 1);
-        statsByStaff[r.staffName].revenue += Number(r.totalRevenue || 0);
-        statsByStaff[r.staffName].commission += Number(r.totalCommission || 0);
+      });
+
+      filteredAll.forEach(r => {
+        if (!statsByStaff[r.staffName]) {
+          statsByStaff[r.staffName] = { bills: 0, services: 0, revenue: 0, commission: 0, editedOrDeleted: 0 };
+        }
+        if (r.status === "DELETED" || r.status === "EDITED") {
+          statsByStaff[r.staffName].editedOrDeleted += 1;
+        }
+        if (r.status !== "DELETED") {
+          statsByStaff[r.staffName].bills += 1;
+          statsByStaff[r.staffName].services += Number(r.serviceCount || 1);
+          statsByStaff[r.staffName].revenue += Number(r.totalRevenue || 0);
+          statsByStaff[r.staffName].commission += Number(r.totalCommission || 0);
+        }
       });
 
       const statsGrid = document.getElementById("staffStatsGrid");
-      const staffKeys = Object.keys(statsByStaff);
-      if (staffKeys.length === 0) {
-        statsGrid.innerHTML = "";
-      } else {
-        statsGrid.innerHTML = staffKeys.map(name => {
-          const st = statsByStaff[name];
-          return `
-            <div class="staff-stat-card">
-              <div class="staff-stat-name">
-                <span>💈 ${name}</span>
-                <span style="color:#c084fc; font-size:12px;">${st.bills} lượt khách</span>
-              </div>
-              <div class="staff-stat-line">
-                <span>Tổng doanh thu:</span>
-                <b style="color:#fbbf24;">${formatVND(st.revenue)}</b>
-              </div>
-              <div class="staff-stat-line">
-                <span>Hoa hồng nhận:</span>
-                <b style="color:#34d399;">+${formatVND(st.commission)}</b>
-              </div>
-              <div class="staff-stat-line">
-                <span>Thực thu về tiệm:</span>
-                <b style="color:#60a5fa;">${formatVND(st.revenue - st.commission)}</b>
-              </div>
+      statsGrid.innerHTML = Object.keys(statsByStaff).map(name => {
+        const st = statsByStaff[name];
+        return `
+          <div class="staff-stat-card">
+            <div class="staff-stat-name">
+              <span>💈 ${name}</span>
+              <span style="color:#c084fc; font-size:12px;">${st.bills} đơn hợp lệ</span>
             </div>
+            <div class="staff-stat-line">
+              <span>Tổng doanh thu:</span>
+              <b style="color:#fbbf24;">${formatVND(st.revenue)}</b>
+            </div>
+            <div class="staff-stat-line">
+              <span>Hoa hồng nhận:</span>
+              <b style="color:#34d399;">+${formatVND(st.commission)}</b>
+            </div>
+            <div class="staff-stat-line">
+              <span>Thực thu về tiệm:</span>
+              <b style="color:#60a5fa;">${formatVND(st.revenue - st.commission)}</b>
+            </div>
+            <div class="staff-stat-line">
+              <span>Số lần Sửa / Xóa:</span>
+              <b style="color:${st.editedOrDeleted > 0 ? "#f87171" : "#94a3b8"};">${st.editedOrDeleted} lần</b>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // 6.2. TAB 1: BẢNG THỐNG KÊ THEO NGÀY
+      const dailyMap = {};
+      filteredAll.forEach(r => {
+        const key = r.isoDate || r.dateStr;
+        if (!dailyMap[key]) {
+          dailyMap[key] = {
+            dateStr: r.dateStr,
+            isoDate: key,
+            bills: 0,
+            services: 0,
+            revenue: 0,
+            commission: 0,
+            netShop: 0,
+            editedCount: 0,
+            deletedCount: 0,
+            byStaff: {}
+          };
+        }
+        if (r.status === "DELETED") {
+          dailyMap[key].deletedCount += 1;
+        } else {
+          if (r.status === "EDITED") dailyMap[key].editedCount += 1;
+          dailyMap[key].bills += 1;
+          dailyMap[key].services += Number(r.serviceCount || 1);
+          dailyMap[key].revenue += Number(r.totalRevenue || 0);
+          dailyMap[key].commission += Number(r.totalCommission || 0);
+          dailyMap[key].netShop += Number(r.netShopRevenue || 0);
+
+          if (!dailyMap[key].byStaff[r.staffName]) {
+            dailyMap[key].byStaff[r.staffName] = { bills: 0, rev: 0, comm: 0 };
+          }
+          dailyMap[key].byStaff[r.staffName].bills += 1;
+          dailyMap[key].byStaff[r.staffName].rev += Number(r.totalRevenue || 0);
+          dailyMap[key].byStaff[r.staffName].comm += Number(r.totalCommission || 0);
+        }
+      });
+
+      const dailyKeys = Object.keys(dailyMap).sort((a, b) => b.localeCompare(a));
+      const dailyTbody = document.getElementById("dailyTableBody");
+      if (dailyKeys.length === 0) {
+        dailyTbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:18px;">Chưa có dữ liệu thống kê ngày.</td></tr>`;
+      } else {
+        dailyTbody.innerHTML = dailyKeys.map(k => {
+          const d = dailyMap[k];
+          const staffLines = Object.keys(d.byStaff).map(sName => {
+            const st = d.byStaff[sName];
+            return `• <b>${sName}</b>: ${st.bills} khách — Thu <b>${formatVND(st.rev)}</b> (HH: <span style="color:#34d399">+${formatVND(st.comm)}</span>)`;
+          }).join("<br/>") || "<span style='color:#94a3b8'>Không có đơn hợp lệ</span>";
+
+          return `
+            <tr>
+              <td style="white-space:nowrap;"><b style="color:#f8fafc; font-size:13.5px;">📅 ${d.dateStr}</b></td>
+              <td style="text-align:center;"><b>${d.bills} khách</b><br/><span style="font-size:11px; color:#94a3b8;">(${d.services} dịch vụ)</span></td>
+              <td style="line-height:1.55;">${staffLines}</td>
+              <td style="font-weight:800; color:#fbbf24; white-space:nowrap;">${formatVND(d.revenue)}</td>
+              <td style="font-weight:800; color:#34d399; white-space:nowrap;">+${formatVND(d.commission)}</td>
+              <td style="font-weight:800; color:#60a5fa; white-space:nowrap;">${formatVND(d.netShop)}</td>
+              <td style="white-space:nowrap;">
+                ${d.editedCount > 0 ? `<span class="badge-status edited">✏️ ${d.editedCount} sửa</span> ` : ""}
+                ${d.deletedCount > 0 ? `<span class="badge-status deleted">🗑️ ${d.deletedCount} xóa</span>` : ""}
+                ${d.editedCount === 0 && d.deletedCount === 0 ? `<span style="color:#6ee7b7; font-size:11.5px;">✔ Chuẩn</span>` : ""}
+              </td>
+            </tr>
           `;
         }).join("");
       }
 
-      // Render bảng lịch sử chi tiết
-      const tbody = document.getElementById("historyTableBody");
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:20px;">Chưa có dữ liệu báo cáo nào khớp bộ lọc.</td></tr>`;
-        return;
+      // 6.3. TAB 2: BẢNG CHI TIẾT CA LÀM (HIỂN THỊ CẢ ĐƠN ĐÃ XÓA / ĐÃ SỬA)
+      const recTbody = document.getElementById("historyTableBody");
+      if (filteredAll.length === 0) {
+        recTbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:18px;">Chưa có ca làm nào.</td></tr>`;
+      } else {
+        recTbody.innerHTML = filteredAll.map(r => {
+          const isDel = r.status === "DELETED";
+          const isEd = r.status === "EDITED";
+
+          let statusBadge = `<span class="badge-status active">✔ Hợp lệ</span>`;
+          if (isDel) statusBadge = `<span class="badge-status deleted">🗑️ ĐÃ XÓA (${r.deletedAt || ""})</span>`;
+          else if (isEd) statusBadge = `<span class="badge-status edited">✏️ ĐÃ SỬA (${(r.editHistory || []).length} lần)</span>`;
+
+          let historyNotesHtml = "";
+          if (isDel) {
+            historyNotesHtml += `<div style="margin-top:5px; padding:6px 8px; background:rgba(239,68,68,0.15); border-left:3px solid #ef4444; font-size:11.5px; color:#fca5a5;">
+              <b>Lý do xóa:</b> ${r.deleteReason || "Không ghi"} (Không tính vào doanh thu tổng)
+            </div>`;
+          }
+          if (Array.isArray(r.editHistory) && r.editHistory.length > 0) {
+            historyNotesHtml += r.editHistory.map(eh => `
+              <div style="margin-top:5px; padding:6px 8px; background:rgba(245,158,11,0.14); border-left:3px solid #f59e0b; font-size:11px; color:#fde68a;">
+                <b>✏️ Sửa lúc ${eh.editedAt} (${eh.reason}):</b><br/>
+                • Gốc: ${eh.beforeText}
+              </div>
+            `).join("");
+          }
+
+          return `
+            <tr class="${isDel ? "row-deleted" : (isEd ? "row-edited" : "")}">
+              <td style="white-space:nowrap;">
+                <b>${r.dateStr}</b><br/>
+                <span style="color:#34d399; font-size:11.5px;">⏰ ${r.timeStr}</span><br/>
+                ${statusBadge}
+              </td>
+              <td>
+                <span class="badge-staff">${r.staffName}</span>
+                <div style="font-size:11px; color:#94a3b8; margin-top:4px;">${r.customerInfo} • ${r.paymentMethod}</div>
+              </td>
+              <td style="line-height:1.45;">
+                <div style="${isDel ? "text-decoration:line-through; opacity:0.75;" : ""}">${r.servicesSummary}</div>
+                ${r.notesOrLinks ? `<div style="font-size:11px; color:#93c5fd; margin-top:3px;">📎 ${r.notesOrLinks}</div>` : ""}
+                ${historyNotesHtml}
+              </td>
+              <td style="font-weight:700; color:#fbbf24; white-space:nowrap; ${isDel ? "text-decoration:line-through;" : ""}">${formatVND(r.totalRevenue)}</td>
+              <td style="font-weight:700; color:#34d399; white-space:nowrap; ${isDel ? "text-decoration:line-through;" : ""}">+${formatVND(r.totalCommission)}</td>
+              <td style="font-weight:700; color:#60a5fa; white-space:nowrap; ${isDel ? "text-decoration:line-through;" : ""}">${formatVND(r.netShopRevenue)}</td>
+              <td style="white-space:nowrap;">
+                ${!isDel ? `
+                  <button type="button" class="quick-p-btn" onclick="startEditRecord('${r.id}')" title="Sửa đơn này">✏️ Sửa</button>
+                  <button type="button" class="quick-p-btn" style="color:#fca5a5; border-color:#7f1d1d;" onclick="softDeleteRecord('${r.id}')" title="Xóa để nhập lại">🗑️ Xóa</button>
+                ` : `
+                  <button type="button" class="quick-p-btn" style="color:#6ee7b7;" onclick="restoreDeletedRecord('${r.id}')">♻️ Khôi phục</button>
+                `}
+              </td>
+            </tr>
+          `;
+        }).join("");
       }
 
-      tbody.innerHTML = filtered.map(r => `
-        <tr>
-          <td style="white-space:nowrap;">
-            <b style="color:#f8fafc;">${r.dateStr}</b><br/>
-            <span style="color:#34d399; font-size:11.5px;">⏰ ${r.timeStr}</span>
-          </td>
-          <td>
-            <span class="badge-staff">${r.staffName}</span>
-            <div style="font-size:11px; color:#94a3b8; margin-top:4px;">${r.customerInfo} • ${r.paymentMethod}</div>
-          </td>
-          <td style="line-height:1.45;">
-            ${r.servicesSummary}
-            ${r.notesOrLinks ? `<div style="font-size:11px; color:#93c5fd; margin-top:3px;">📎 ${r.notesOrLinks}</div>` : ""}
-          </td>
-          <td style="font-weight:700; color:#fbbf24; white-space:nowrap;">${formatVND(r.totalRevenue)}</td>
-          <td style="font-weight:700; color:#34d399; white-space:nowrap;">+${formatVND(r.totalCommission)}</td>
-          <td style="font-weight:700; color:#60a5fa; white-space:nowrap;">${formatVND(r.netShopRevenue)}</td>
-          <td>
-            <button type="button" class="quick-p-btn" onclick="deleteSingleRecord('${r.id}')" title="Xóa dòng này">✕</button>
-          </td>
-        </tr>
-      `).join("");
+      // 6.4. TAB 3: NHẬT KÝ ĐIỀN / SỬA / XÓA (AUDIT LOG)
+      document.getElementById("auditCountBadge").textContent = auditLogs.length;
+      const audTbody = document.getElementById("auditTableBody");
+      const filteredAudit = auditLogs.filter(a => staffFilter === "ALL" || a.staffName === staffFilter);
+
+      if (filteredAudit.length === 0) {
+        audTbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#94a3b8; padding:18px;">Chưa có lịch sử thao tác nào.</td></tr>`;
+      } else {
+        audTbody.innerHTML = filteredAudit.map(a => {
+          let badgeClass = "active";
+          if (a.actionType.includes("SỬA")) badgeClass = "edited";
+          if (a.actionType.includes("XÓA")) badgeClass = "deleted";
+          return `
+            <tr>
+              <td style="white-space:nowrap; font-weight:700; color:#e2e8f0;">⏰ ${a.actionTime}</td>
+              <td style="white-space:nowrap;"><span class="badge-status ${badgeClass}">${a.actionType}</span></td>
+              <td><span class="badge-staff">${a.staffName}</span></td>
+              <td style="line-height:1.5;">${a.detailText}</td>
+              <td style="color:#fcd34d; font-weight:600;">${a.reason || ""}</td>
+            </tr>
+          `;
+        }).join("");
+      }
     }
 
-    function deleteSingleRecord(recId) {
-      if (!confirm("Anh có chắc muốn xóa bản ghi này?")) return;
-      historyRecords = historyRecords.filter(r => r.id !== recId);
-      localStorage.setItem("fresco_history_v22", JSON.stringify(historyRecords));
-      renderHistoryAndStats();
-    }
-
-    function clearHistoryRecords() {
-      if (!confirm("Xóa toàn bộ lịch sử lưu trên trình duyệt này?")) return;
-      historyRecords = [];
-      localStorage.setItem("fresco_history_v22", JSON.stringify(historyRecords));
-      renderHistoryAndStats();
-    }
-
-    function resetFilters() {
-      document.getElementById("filterStaff").value = "ALL";
-      document.getElementById("filterDate").value = "";
-      document.getElementById("filterMonth").value = "";
-      renderHistoryAndStats();
-    }
-
+    // =========================================================================
+    // 7. XUẤT FILE EXCEL (.XLSX) ĐẦY ĐỦ 4 SHEET (CA LÀM, THEO NGÀY, NHÂN VIÊN, LỊCH SỬ SỬA/XÓA)
+    // =========================================================================
     function exportHistoryXLSX() {
       if (typeof XLSX === "undefined") {
-        exportHistoryCSV();
+        showToast("Đang tải thư viện Excel, vui lòng bấm lại sau 2 giây!", "error");
         return;
       }
       if (historyRecords.length === 0) {
-        showToast("⚠️ Anh hãy tích chọn dịch vụ và bấm '🚀 Gửi Báo Cáo' ít nhất 1 lần trước khi tải file kết quả nhé!", "error");
+        showToast("⚠️ Chưa có dữ liệu ca làm nào để xuất file Excel!", "error");
         return;
       }
 
       const wb = XLSX.utils.book_new();
 
-      // Sheet 1: Nhật ký chi tiết từng ca làm
-      const s1Rows = [
-        [
-          "STT", "Ngày/Tháng/Năm", "Giờ Làm Xong", "Tháng/Năm", "Tên Nhân Viên",
-          "Bảng Giá", "Khách Hàng / Nguồn", "Thanh Toán", "Chi Tiết Dịch Vụ",
-          "Số Lượng DV", "Tổng Thành Tiền (VNĐ)", "Tiền Hoa Hồng NV (VNĐ)",
-          "Thực Thu Về Tiệm (VNĐ)", "Ghi Chú / Link Ảnh"
-        ]
-      ];
-      let sumRev = 0, sumComm = 0, sumNet = 0, sumSrv = 0;
-      historyRecords.forEach((r, idx) => {
-        sumRev += Number(r.totalRevenue || 0);
-        sumComm += Number(r.totalCommission || 0);
-        sumNet += Number(r.netShopRevenue || 0);
-        sumSrv += Number(r.serviceCount || 1);
-        s1Rows.push([
-          idx + 1, r.dateStr, r.timeStr, r.monthYearStr, r.staffName,
-          r.priceModeLabel, r.customerInfo, r.paymentMethod, r.servicesSummary,
-          Number(r.serviceCount || 1), Number(r.totalRevenue || 0),
-          Number(r.totalCommission || 0), Number(r.netShopRevenue || 0),
-          r.notesOrLinks || ""
-        ]);
+      // SHEET 1: THỐNG KÊ THEO NGÀY
+      const dailyMap = {};
+      historyRecords.forEach(r => {
+        const k = r.isoDate || r.dateStr;
+        if (!dailyMap[k]) {
+          dailyMap[k] = { dateStr: r.dateStr, bills: 0, srv: 0, rev: 0, comm: 0, net: 0, edits: 0, dels: 0, staffDetail: {} };
+        }
+        if (r.status === "DELETED") {
+          dailyMap[k].dels += 1;
+        } else {
+          if (r.status === "EDITED") dailyMap[k].edits += 1;
+          dailyMap[k].bills += 1;
+          dailyMap[k].srv += Number(r.serviceCount || 1);
+          dailyMap[k].rev += Number(r.totalRevenue || 0);
+          dailyMap[k].comm += Number(r.totalCommission || 0);
+          dailyMap[k].net += Number(r.netShopRevenue || 0);
+          if (!dailyMap[k].staffDetail[r.staffName]) dailyMap[k].staffDetail[r.staffName] = 0;
+          dailyMap[k].staffDetail[r.staffName] += Number(r.totalRevenue || 0);
+        }
       });
-      s1Rows.push([
-        "", "TỔNG CỘNG", "", "", "", "", "", "", "",
-        sumSrv, sumRev, sumComm, sumNet, ""
-      ]);
-      const ws1 = XLSX.utils.aoa_to_sheet(s1Rows);
-      XLSX.utils.book_append_sheet(wb, ws1, "1_Nhat_Ky_Tinh_Hoa_Hong");
 
-      // Sheet 2: Tổng kết theo nhân viên (Trung, Thịnh, Quân)
+      const sDailyRows = [
+        ["Ngày/Tháng/Năm", "Số Lượt Khách Hợp Lệ", "Tổng Dịch Vụ", "Chi Tiết Doanh Thu Từng Nhân Viên", "Tổng Doanh Thu Ngày (VNĐ)", "Tổng Hoa Hồng NV (VNĐ)", "Thực Thu Về Tiệm (VNĐ)", "Số Lần Sửa Đơn", "Số Lần Xóa Đơn"]
+      ];
+      Object.keys(dailyMap).sort((a, b) => b.localeCompare(a)).forEach(k => {
+        const d = dailyMap[k];
+        const stText = Object.keys(d.staffDetail).map(n => `${n}: ${d.staffDetail[n].toLocaleString("vi-VN")}đ`).join(" | ");
+        sDailyRows.push([d.dateStr, d.bills, d.srv, stText, d.rev, d.comm, d.net, d.edits, d.dels]);
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sDailyRows), "1_Thong_Ke_Theo_Ngay");
+
+      // SHEET 2: TỔNG KẾT 3 NHÂN VIÊN (TRUNG - THỊNH - QUÂN)
       const s2Rows = [
-        ["STT", "Tên Nhân Viên", "Số Lượt Khách", "Tổng Số Dịch Vụ", "Tổng Doanh Thu (VNĐ)", "Tổng Hoa Hồng Nhận (VNĐ)", "Thực Thu Về Tiệm (VNĐ)"]
+        ["STT", "Tên Nhân Viên", "Số Đơn Hợp Lệ", "Tổng Số Dịch Vụ", "Tổng Doanh Thu (VNĐ)", "Tổng Hoa Hồng Nhận (VNĐ)", "Thực Thu Về Tiệm (VNĐ)", "Số Lần Sửa / Xóa"]
       ];
       const mapStaff = {};
       staffList.forEach(name => {
-        mapStaff[name] = { bills: 0, srv: 0, rev: 0, comm: 0, net: 0 };
+        mapStaff[name] = { bills: 0, srv: 0, rev: 0, comm: 0, net: 0, mod: 0 };
       });
+      let sumRev = 0, sumComm = 0, sumNet = 0, sumSrv = 0, sumBills = 0;
       historyRecords.forEach(r => {
-        if (!mapStaff[r.staffName]) {
-          mapStaff[r.staffName] = { bills: 0, srv: 0, rev: 0, comm: 0, net: 0 };
+        if (!mapStaff[r.staffName]) mapStaff[r.staffName] = { bills: 0, srv: 0, rev: 0, comm: 0, net: 0, mod: 0 };
+        if (r.status === "DELETED" || r.status === "EDITED") mapStaff[r.staffName].mod += 1;
+        if (r.status !== "DELETED") {
+          mapStaff[r.staffName].bills += 1;
+          mapStaff[r.staffName].srv += Number(r.serviceCount || 1);
+          mapStaff[r.staffName].rev += Number(r.totalRevenue || 0);
+          mapStaff[r.staffName].comm += Number(r.totalCommission || 0);
+          mapStaff[r.staffName].net += Number(r.netShopRevenue || 0);
+          sumBills += 1;
+          sumSrv += Number(r.serviceCount || 1);
+          sumRev += Number(r.totalRevenue || 0);
+          sumComm += Number(r.totalCommission || 0);
+          sumNet += Number(r.netShopRevenue || 0);
         }
-        mapStaff[r.staffName].bills += 1;
-        mapStaff[r.staffName].srv += Number(r.serviceCount || 1);
-        mapStaff[r.staffName].rev += Number(r.totalRevenue || 0);
-        mapStaff[r.staffName].comm += Number(r.totalCommission || 0);
-        mapStaff[r.staffName].net += Number(r.netShopRevenue || 0);
       });
       Object.keys(mapStaff).forEach((name, idx) => {
         const st = mapStaff[name];
-        s2Rows.push([idx + 1, name, st.bills, st.srv, st.rev, st.comm, st.net]);
+        s2Rows.push([idx + 1, name, st.bills, st.srv, st.rev, st.comm, st.net, st.mod]);
       });
-      s2Rows.push(["", "TỔNG TOÀN TIỆM", historyRecords.length, sumSrv, sumRev, sumComm, sumNet]);
-      const ws2 = XLSX.utils.aoa_to_sheet(s2Rows);
-      XLSX.utils.book_append_sheet(wb, ws2, "2_Tong_Ket_Nhan_Vien");
+      s2Rows.push(["", "TỔNG CỘNG TOÀN TIỆM", sumBills, sumSrv, sumRev, sumComm, sumNet, ""]);
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s2Rows), "2_Tong_Ket_Trung_Thinh_Quan");
 
-      // Sheet 3: Bảng giá & % Hoa hồng
-      const s3Rows = [
-        ["STT", "Tên Dịch Vụ (VN)", "Tên Dịch Vụ (EN)", "Giá Khách Việt (VNĐ)", "Giá Khách Quốc Tế (VNĐ)", "% Hoa Hồng"]
+      // SHEET 3: CHI TIẾT TẤT CẢ CA LÀM (KỂ CẢ ĐƠN ĐÃ XÓA)
+      const s1Rows = [
+        [
+          "STT", "Trạng Thái Đơn", "Ngày/Tháng/Năm", "Giờ Làm Xong", "Tên Nhân Viên",
+          "Bảng Giá", "Khách Hàng", "Thanh Toán", "Chi Tiết Dịch Vụ",
+          "Tổng Thành Tiền (VNĐ)", "Tiền Hoa Hồng NV (VNĐ)", "Thực Thu Về Tiệm (VNĐ)",
+          "Lý Do Sửa / Xóa", "Ghi Chú"
+        ]
       ];
-      servicesData.forEach((s, idx) => {
-        s3Rows.push([idx + 1, s.nameVi, s.nameEn, s.priceVi, s.priceEn, s.commRate + "%"]);
+      historyRecords.forEach((r, idx) => {
+        const stLabel = r.status === "DELETED" ? "ĐÃ XÓA / HỦY" : (r.status === "EDITED" ? "ĐÃ SỬA" : "HỢP LỆ");
+        const modNote = r.status === "DELETED"
+          ? `Xóa lúc ${r.deletedAt}: ${r.deleteReason}`
+          : (Array.isArray(r.editHistory) && r.editHistory.length ? r.editHistory.map(e => `Sửa lúc ${e.editedAt}: ${e.reason} (Gốc: ${e.beforeText})`).join(" ; ") : "");
+        s1Rows.push([
+          idx + 1, stLabel, r.dateStr, r.timeStr, r.staffName,
+          r.priceModeLabel, r.customerInfo, r.paymentMethod, r.servicesSummary,
+          Number(r.totalRevenue || 0), Number(r.totalCommission || 0), Number(r.netShopRevenue || 0),
+          modNote, r.notesOrLinks || ""
+        ]);
       });
-      const ws3 = XLSX.utils.aoa_to_sheet(s3Rows);
-      XLSX.utils.book_append_sheet(wb, ws3, "3_Bang_Gia_Hoa_Hong");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s1Rows), "3_Chi_Tiet_Tat_Ca_Ca_Lam");
 
-      XLSX.writeFile(wb, `Fresco_Barber_Ket_Qua_${new Date().toISOString().slice(0, 10)}.xlsx`);
-      showToast("✅ Đã tải File Excel Kết Quả (.XLSX) gồm 3 Sheet về máy của anh!", "success");
-    }
-
-    function exportHistoryCSV() {
-      if (historyRecords.length === 0) {
-        showToast("Chưa có dữ liệu nào để xuất file Excel!", "error");
-        return;
-      }
-      const headers = [
-        "Ngày/Tháng/Năm", "Giờ:Phút:Giây", "Tháng/Năm", "Nhân Viên",
-        "Bảng Giá", "Khách Hàng", "Thanh Toán", "Chi Tiết Dịch Vụ",
-        "Số Dịch Vụ", "Tổng Tiền Khách Trả", "Tiền Hoa Hồng NV", "Thực Thu Về Tiệm", "Ghi Chú / Link"
+      // SHEET 4: LỊCH SỬ ĐIỀN / SỬA / XÓA (AUDIT LOG)
+      const s4Rows = [
+        ["STT", "Thời Điểm Thao Tác", "Loại Thao Tác", "Nhân Viên", "Nội Dung Chi Tiết (Trước & Sau Khi Sửa/Xóa)", "Lý Do"]
       ];
-      const rows = historyRecords.map(r => [
-        r.dateStr, r.timeStr, r.monthYearStr, r.staffName,
-        r.priceModeLabel, r.customerInfo, r.paymentMethod, r.servicesSummary,
-        r.serviceCount, r.totalRevenue, r.totalCommission, r.netShopRevenue, r.notesOrLinks || ""
-      ]);
+      auditLogs.forEach((a, idx) => {
+        s4Rows.push([idx + 1, a.actionTime, a.actionType, a.staffName, a.detailText, a.reason || ""]);
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s4Rows), "4_Lich_Su_Sua_Xoa_Audit");
 
-      const csvContent = "\uFEFF" + [headers, ...rows]
-        .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(","))
-        .join("\r\n");
-
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `Fresco_Barber_BaoCao_${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
+      XLSX.writeFile(wb, `Fresco_Barber_BaoCao_KiemSoat_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast("✅ Đã xuất File Excel (.XLSX) gồm 4 Sheet (Thống kê ngày, Nhân viên, Ca làm & Lịch sử sửa/xóa)!", "success");
     }
 
     // =========================================================================
-    // 9. TIỆN ÍCH GIAO DIỆN (TÁCH ENTRY GOOGLE FORM, CLIPBOARD, TOAST...)
+    // 8. CẤU HÌNH BẢNG GIÁ & TIỆN ÍCH UI
     // =========================================================================
+    function renderConfigServiceTable() {
+      const tbody = document.getElementById("cfgServiceTableBody");
+      tbody.innerHTML = servicesData.map((srv, idx) => `
+        <tr>
+          <td><input type="text" value="${srv.nameVi}" onchange="updateCfgService(${idx}, 'nameVi', this.value)" style="padding:5px 7px; font-size:12px;" /></td>
+          <td><input type="number" step="10000" value="${srv.priceVi}" onchange="updateCfgService(${idx}, 'priceVi', this.value)" style="padding:5px 7px; font-size:12px; width:100px;" /></td>
+          <td><input type="number" step="10000" value="${srv.priceEn}" onchange="updateCfgService(${idx}, 'priceEn', this.value)" style="padding:5px 7px; font-size:12px; width:100px;" /></td>
+          <td><input type="number" step="1" value="${srv.commRate}" onchange="updateCfgService(${idx}, 'commRate', this.value)" style="padding:5px 7px; font-size:12px; width:70px; color:#34d399; font-weight:700;" /></td>
+        </tr>
+      `).join("");
+    }
+
+    function updateCfgService(idx, field, val) {
+      if (!servicesData[idx]) return;
+      if (field === "nameVi") servicesData[idx].nameVi = val.trim();
+      else servicesData[idx][field] = Number(val) || 0;
+      localStorage.setItem("fresco_services_v23", JSON.stringify(servicesData));
+      renderServicesChecklist();
+    }
+
+    function applyBulkCommission(catKey, newRate) {
+      const rate = Number(newRate) || 0;
+      servicesData.forEach(s => { if (s.cat === catKey) s.commRate = rate; });
+      localStorage.setItem("fresco_services_v23", JSON.stringify(servicesData));
+      renderConfigServiceTable();
+      renderServicesChecklist();
+      showToast(`✅ Đã cập nhật hoa hồng nhóm thành ${rate}%`, "success");
+    }
+
+    function addNewCustomService() {
+      const name = prompt("Nhập tên dịch vụ hoặc sản phẩm mới:");
+      if (!name) return;
+      const price = Number(prompt("Nhập đơn giá (VNĐ):", "200000")) || 200000;
+      const comm = Number(prompt("Nhập % Hoa hồng:", "30")) || 30;
+      servicesData.push({
+        id: "custom_" + Date.now(),
+        cat: "cut",
+        nameVi: name.trim(),
+        nameEn: name.trim(),
+        priceVi: price,
+        priceEn: price,
+        commRate: comm
+      });
+      localStorage.setItem("fresco_services_v23", JSON.stringify(servicesData));
+      renderConfigServiceTable();
+      renderServicesChecklist();
+    }
+
+    function resetDefaultServices() {
+      if (!confirm("Khôi phục lại bảng giá gốc của FRESCO BARBER HANOI?")) return;
+      servicesData = JSON.parse(JSON.stringify(DEFAULT_SERVICES));
+      selectedMap = {};
+      localStorage.setItem("fresco_services_v23", JSON.stringify(servicesData));
+      renderConfigServiceTable();
+      renderServicesChecklist();
+    }
+
     function toggleConfig() {
       const body = document.getElementById("configBody");
       const arrow = document.getElementById("configArrow");
@@ -2111,74 +2135,25 @@
       btnEl.classList.add("active");
     }
 
-    function toggleAppsScriptGuide() {
-      const el = document.getElementById("appsScriptGuide");
-      el.style.display = el.style.display === "none" ? "block" : "none";
+    function switchReportTab(paneId, btnEl) {
+      document.querySelectorAll(".report-pane").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".report-tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(paneId).classList.add("active");
+      btnEl.classList.add("active");
     }
 
-    function copyAppsScriptCode() {
-      const code = document.getElementById("appsScriptCodeText").textContent;
-      navigator.clipboard.writeText(code);
-      showToast("📋 Đã copy đoạn mã Google Apps Script!", "success");
-    }
-
-    function extractEntriesFromPrefill() {
-      const url = document.getElementById("prefillUrlInput").value.trim();
-      if (!url.includes("entry.")) {
-        showToast("Link chưa đúng định dạng Pre-filled link của Google Form!", "error");
-        return;
-      }
-      const base = url.split("?")[0].replace(/\/viewform.*$/, "/formResponse");
-      document.getElementById("cfgFormUrl").value = base;
-
-      const matches = [...url.matchAll(/(entry\.\d+)=/g)].map(m => m[1]);
-      const fields = ["cfgEntryTime", "cfgEntryStaff", "cfgEntryServices", "cfgEntryTotal", "cfgEntryComm", "cfgEntryNote"];
-      fields.forEach((fId, idx) => {
-        if (matches[idx]) document.getElementById(fId).value = matches[idx];
-      });
-      saveAllConfig();
-      showToast(`🪄 Đã tự động tách ${matches.length} mã Entry từ link Google Form!`, "success");
-    }
-
-    async function pasteFromClipboard() {
-      try {
-        const text = await navigator.clipboard.readText();
-        const area = document.getElementById("linksTextarea");
-        area.value = area.value ? area.value.trim() + "\n" + text.trim() : text.trim();
-        updateLinkCount();
-      } catch (e) {
-        showToast("Trình duyệt yêu cầu bấm Ctrl+V trực tiếp vào ô!", "error");
-      }
-    }
-
-    function clearLinksTextarea() {
-      document.getElementById("linksTextarea").value = "";
-      updateLinkCount();
-    }
-
-    function updateLinkCount() {
-      const val = document.getElementById("linksTextarea").value.trim();
-      const lines = val ? val.split(/\r?\n/).filter(Boolean).length : 0;
-      document.getElementById("linkCountText").textContent = `Số dòng: ${lines}`;
-    }
-
-    function checkGoogleLogin() {
-      const rawFormUrl = document.getElementById("cfgFormUrl").value.trim();
-      if (rawFormUrl) {
-        const viewUrl = rawFormUrl.replace(/\/formResponse.*$/, "/viewform");
-        window.open(viewUrl, "_blank");
-      } else {
-        window.open("https://accounts.google.com", "_blank");
-      }
+    function resetFilters() {
+      document.getElementById("filterStaff").value = "ALL";
+      document.getElementById("filterDate").value = "";
+      document.getElementById("filterMonth").value = "";
+      renderAllReports();
     }
 
     function showToast(htmlMsg, type) {
       const el = document.getElementById("statusToast");
       el.className = "status-toast " + type;
       el.innerHTML = htmlMsg;
-      setTimeout(() => {
-        el.style.display = "";
-      }, 7000);
+      setTimeout(() => { el.className = "status-toast"; }, 7000);
     }
   </script>
 </body>
