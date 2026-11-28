@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FRESCO BARBER HANOI - Kiểm Soát Dịch Vụ & Tính Hoa Hồng</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg-main: #111322;
@@ -1047,10 +1048,19 @@
       <textarea id="linksTextarea" rows="3" placeholder="Dán link ảnh chụp bill / ảnh khách hoặc ghi chú thêm (nếu có)..." oninput="updateLinkCount()"></textarea>
     </div>
 
-    <!-- NÚT GỬI CHÍNH & NÚT KIỂM TRA ĐĂNG NHẬP GOOGLE -->
+    <!-- NÚT GỬI CHÍNH & NÚT MỞ FILE KẾT QUẢ EXCEL -->
     <button type="button" class="btn-submit-main" id="btnSubmitMain" onclick="submitWorkRecord()">
       🚀 Gửi Báo Cáo & Tính Hoa Hồng
     </button>
+
+    <div class="mini-btn-row" style="margin-bottom: 10px;">
+      <button type="button" class="btn-secondary" style="background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7;" onclick="document.getElementById('historySectionAnchor').scrollIntoView({behavior:'smooth'})">
+        📊 Xem Bảng Tính Kết Quả (Ngay bên dưới)
+      </button>
+      <button type="button" class="btn-secondary" style="background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d;" onclick="exportHistoryXLSX()">
+        📥 Tải File Excel Kết Quả (.XLSX)
+      </button>
+    </div>
 
     <button type="button" class="btn-google-check" onclick="checkGoogleLogin()">
       🔒 Lần đầu sử dụng: Kiểm tra Đăng nhập Google
@@ -1058,12 +1068,13 @@
 
     <div id="statusToast" class="status-toast"></div>
 
-    <!-- BẢNG KIỂM SOÁT NHÂN VIÊN & THỐNGKÊ DOANH THU / HOA HỒNG -->
-    <div class="history-section">
+    <!-- BẢNG KIỂM SOÁT NHÂN VIÊN & THỐNG KÊ DOANH THU / HOA HỒNG -->
+    <div class="history-section" id="historySectionAnchor">
       <div class="history-header">
-        <div class="history-title">📊 Bảng Kiểm Soát Nhân Viên & Tổng Kết Hoa Hồng</div>
+        <div class="history-title">📊 Bảng Tính Kết Quả & Tổng Kết Hoa Hồng (Trung • Thịnh • Quân)</div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn-secondary" onclick="exportHistoryCSV()">📥 Xuất File Excel (.CSV)</button>
+          <button type="button" class="btn-secondary" style="background: rgba(16, 185, 129, 0.2); border-color:#10b981; color:#6ee7b7;" onclick="exportHistoryXLSX()">📥 Tải File Excel (.XLSX)</button>
+          <button type="button" class="btn-secondary" onclick="exportHistoryCSV()">📄 Xuất .CSV</button>
           <button type="button" class="btn-secondary" onclick="clearHistoryRecords()">🗑️ Xóa lịch sử máy</button>
         </div>
       </div>
@@ -1970,6 +1981,88 @@
       document.getElementById("filterDate").value = "";
       document.getElementById("filterMonth").value = "";
       renderHistoryAndStats();
+    }
+
+    function exportHistoryXLSX() {
+      if (typeof XLSX === "undefined") {
+        exportHistoryCSV();
+        return;
+      }
+      if (historyRecords.length === 0) {
+        showToast("⚠️ Anh hãy tích chọn dịch vụ và bấm '🚀 Gửi Báo Cáo' ít nhất 1 lần trước khi tải file kết quả nhé!", "error");
+        return;
+      }
+
+      const wb = XLSX.utils.book_new();
+
+      // Sheet 1: Nhật ký chi tiết từng ca làm
+      const s1Rows = [
+        [
+          "STT", "Ngày/Tháng/Năm", "Giờ Làm Xong", "Tháng/Năm", "Tên Nhân Viên",
+          "Bảng Giá", "Khách Hàng / Nguồn", "Thanh Toán", "Chi Tiết Dịch Vụ",
+          "Số Lượng DV", "Tổng Thành Tiền (VNĐ)", "Tiền Hoa Hồng NV (VNĐ)",
+          "Thực Thu Về Tiệm (VNĐ)", "Ghi Chú / Link Ảnh"
+        ]
+      ];
+      let sumRev = 0, sumComm = 0, sumNet = 0, sumSrv = 0;
+      historyRecords.forEach((r, idx) => {
+        sumRev += Number(r.totalRevenue || 0);
+        sumComm += Number(r.totalCommission || 0);
+        sumNet += Number(r.netShopRevenue || 0);
+        sumSrv += Number(r.serviceCount || 1);
+        s1Rows.push([
+          idx + 1, r.dateStr, r.timeStr, r.monthYearStr, r.staffName,
+          r.priceModeLabel, r.customerInfo, r.paymentMethod, r.servicesSummary,
+          Number(r.serviceCount || 1), Number(r.totalRevenue || 0),
+          Number(r.totalCommission || 0), Number(r.netShopRevenue || 0),
+          r.notesOrLinks || ""
+        ]);
+      });
+      s1Rows.push([
+        "", "TỔNG CỘNG", "", "", "", "", "", "", "",
+        sumSrv, sumRev, sumComm, sumNet, ""
+      ]);
+      const ws1 = XLSX.utils.aoa_to_sheet(s1Rows);
+      XLSX.utils.book_append_sheet(wb, ws1, "1_Nhat_Ky_Tinh_Hoa_Hong");
+
+      // Sheet 2: Tổng kết theo nhân viên (Trung, Thịnh, Quân)
+      const s2Rows = [
+        ["STT", "Tên Nhân Viên", "Số Lượt Khách", "Tổng Số Dịch Vụ", "Tổng Doanh Thu (VNĐ)", "Tổng Hoa Hồng Nhận (VNĐ)", "Thực Thu Về Tiệm (VNĐ)"]
+      ];
+      const mapStaff = {};
+      staffList.forEach(name => {
+        mapStaff[name] = { bills: 0, srv: 0, rev: 0, comm: 0, net: 0 };
+      });
+      historyRecords.forEach(r => {
+        if (!mapStaff[r.staffName]) {
+          mapStaff[r.staffName] = { bills: 0, srv: 0, rev: 0, comm: 0, net: 0 };
+        }
+        mapStaff[r.staffName].bills += 1;
+        mapStaff[r.staffName].srv += Number(r.serviceCount || 1);
+        mapStaff[r.staffName].rev += Number(r.totalRevenue || 0);
+        mapStaff[r.staffName].comm += Number(r.totalCommission || 0);
+        mapStaff[r.staffName].net += Number(r.netShopRevenue || 0);
+      });
+      Object.keys(mapStaff).forEach((name, idx) => {
+        const st = mapStaff[name];
+        s2Rows.push([idx + 1, name, st.bills, st.srv, st.rev, st.comm, st.net]);
+      });
+      s2Rows.push(["", "TỔNG TOÀN TIỆM", historyRecords.length, sumSrv, sumRev, sumComm, sumNet]);
+      const ws2 = XLSX.utils.aoa_to_sheet(s2Rows);
+      XLSX.utils.book_append_sheet(wb, ws2, "2_Tong_Ket_Nhan_Vien");
+
+      // Sheet 3: Bảng giá & % Hoa hồng
+      const s3Rows = [
+        ["STT", "Tên Dịch Vụ (VN)", "Tên Dịch Vụ (EN)", "Giá Khách Việt (VNĐ)", "Giá Khách Quốc Tế (VNĐ)", "% Hoa Hồng"]
+      ];
+      servicesData.forEach((s, idx) => {
+        s3Rows.push([idx + 1, s.nameVi, s.nameEn, s.priceVi, s.priceEn, s.commRate + "%"]);
+      });
+      const ws3 = XLSX.utils.aoa_to_sheet(s3Rows);
+      XLSX.utils.book_append_sheet(wb, ws3, "3_Bang_Gia_Hoa_Hong");
+
+      XLSX.writeFile(wb, `Fresco_Barber_Ket_Qua_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast("✅ Đã tải File Excel Kết Quả (.XLSX) gồm 3 Sheet về máy của anh!", "success");
     }
 
     function exportHistoryCSV() {
