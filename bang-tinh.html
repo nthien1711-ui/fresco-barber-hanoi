@@ -242,41 +242,69 @@
     </div>
   </div>
 
-  <!-- BỘ LỌC -->
+  <!-- BỘ LỌC NÂNG CAO: TỪ NGÀY -> ĐẾN NGÀY, TIỀN MẶT / TÀI KHOẢN, ĐÃ THU TIỀN / CHƯA THU -->
   <div class="filter-row">
-    <span style="font-size:13px; font-weight:700; color:#cbd5e1;">🔍 Bộ lọc kiểm soát:</span>
+    <span style="font-size:13px; font-weight:700; color:#cbd5e1;">🔍 Bộ lọc đối soát:</span>
     <select id="filterStaff" onchange="renderDashboard()">
       <option value="ALL">👤 Tất cả nhân viên (Trung, Thịnh, Quân)</option>
       <option value="Trung">Trung</option>
       <option value="Thịnh">Thịnh</option>
       <option value="Quân">Quân</option>
     </select>
-    <input type="date" id="filterDate" onchange="renderDashboard()" />
-    <input type="month" id="filterMonth" onchange="renderDashboard()" />
-    <button type="button" class="btn" onclick="resetFilters()">Xem tất cả thời gian</button>
+    <div style="display:flex; align-items:center; gap:6px; font-size:12.5px; color:#cbd5e1;">
+      <span>Từ ngày:</span>
+      <input type="date" id="filterFromDate" onchange="renderDashboard()" />
+    </div>
+    <div style="display:flex; align-items:center; gap:6px; font-size:12.5px; color:#cbd5e1;">
+      <span>Đến ngày:</span>
+      <input type="date" id="filterToDate" onchange="renderDashboard()" />
+    </div>
+    <select id="filterPayment" onchange="renderDashboard()">
+      <option value="ALL">💰 Tất cả: Tiền mặt & Tài khoản</option>
+      <option value="CASH">💵 Chỉ Tiền mặt</option>
+      <option value="BANK">💳 Chỉ Tiền tài khoản (CK)</option>
+    </select>
+    <select id="filterCollected" onchange="renderDashboard()">
+      <option value="ALL">📦 Tất cả trạng thái thu tiền</option>
+      <option value="UNCOLLECTED">⏳ Chưa thu tiền (Chờ chốt)</option>
+      <option value="COLLECTED">✅ Đã thu tiền (Anh đã cầm)</option>
+    </select>
+    <button type="button" class="btn" onclick="resetFilters()">🔄 Xem tất cả</button>
+    <button type="button" class="btn green" style="margin-left:auto; font-weight:800;" onclick="markFilteredAsCollected()">
+      ✅ Xác Nhận ĐÃ THU TIỀN (Các ngày/đơn đang lọc)
+    </button>
   </div>
 
-  <!-- 4 THẺ TỔNG QUAN -->
-  <div class="kpi-grid">
+  <!-- 6 THẺ TỔNG QUAN ĐỐI SOÁT -->
+  <div class="kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));">
     <div class="kpi-card">
-      <div class="kpi-label">🧾 Tổng Lượt Khách Hợp Lệ</div>
-      <div class="kpi-val" id="kpiTotalBills" style="color:#f8fafc;">0 khách</div>
+      <div class="kpi-label">🧾 Số Khách & Tổng Doanh Thu</div>
+      <div class="kpi-val" id="kpiTotalRev" style="color:var(--gold); font-size:19px;">0 đ</div>
+      <div id="kpiTotalBills" style="font-size:12px; color:#94a3b8; margin-top:3px;">0 lượt khách</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">💰 Tổng Doanh Thu (Khách trả)</div>
-      <div class="kpi-val" id="kpiTotalRev" style="color:var(--gold);">0 đ</div>
+      <div class="kpi-label">💵 Tổng Tiền Mặt</div>
+      <div class="kpi-val" id="kpiCashRev" style="color:#fde68a; font-size:19px;">0 đ</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">💳 Tổng Tiền Tài Khoản (CK)</div>
+      <div class="kpi-val" id="kpiBankRev" style="color:#38bdf8; font-size:19px;">0 đ</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">🎁 Tổng Hoa Hồng Nhân Viên</div>
-      <div class="kpi-val" id="kpiTotalComm" style="color:var(--green);">0 đ</div>
+      <div class="kpi-val" id="kpiTotalComm" style="color:var(--green); font-size:19px;">0 đ</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">🏪 Thực Thu Thuần Về Tiệm</div>
-      <div class="kpi-val" id="kpiTotalNet" style="color:var(--blue);">0 đ</div>
+      <div class="kpi-val" id="kpiTotalNet" style="color:var(--blue); font-size:19px;">0 đ</div>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-label">🕵️ Số Lượt Sửa / Xóa Phát Sinh</div>
-      <div class="kpi-val" id="kpiTotalMod" style="color:var(--danger);">0 lần</div>
+    <div class="kpi-card" style="border-color: rgba(249, 115, 22, 0.45);">
+      <div class="kpi-label">⏳ Chưa Thu (NV đang giữ)</div>
+      <div class="kpi-val" id="kpiUncollected" style="color:#fb923c; font-size:19px;">0 đ</div>
+    </div>
+    <div class="kpi-card" style="border-color: rgba(16, 185, 129, 0.45);">
+      <div class="kpi-label">✅ Đã Thu (Anh đã cầm)</div>
+      <div class="kpi-val" id="kpiCollected" style="color:#34d399; font-size:19px;">0 đ</div>
     </div>
   </div>
 
@@ -286,8 +314,8 @@
   <!-- SHEET 1: THỐNG KÊ THEO NGÀY -->
   <div class="sheet-box">
     <div class="sheet-title-bar">
-      <span>📅 BẢNG 1: THỐNG KÊ DOANH THU & HOA HỒNG THEO TỪNG NGÀY</span>
-      <span style="font-size:12px; color:var(--text-muted);">Gom nhóm theo Ngày/Tháng/Năm</span>
+      <span>📅 BẢNG 1: THỐNG KÊ DOANH THU, TIỀN MẶT / TÀI KHOẢN & HOA HỒNG THEO TỪNG NGÀY</span>
+      <span style="font-size:12px; color:var(--text-muted);">Bấm "Xác nhận Đã Thu" khi anh đã nhận tiền của ngày đó</span>
     </div>
     <div class="table-wrap">
       <table>
@@ -296,10 +324,11 @@
             <th>Ngày / Tháng / Năm</th>
             <th>Số Lượt Khách</th>
             <th>Chi Tiết Từng Nhân Viên Trong Ngày (Trung • Thịnh • Quân)</th>
-            <th>Tổng Doanh Thu Ngày</th>
+            <th>💵 Tiền Mặt / 💳 Tài Khoản</th>
+            <th>Tổng Doanh Thu</th>
             <th>Tổng Hoa Hồng NV</th>
             <th>Thực Thu Về Tiệm</th>
-            <th>Kiểm Soát Sửa/Xóa</th>
+            <th>Trạng Thái Thu Tiền</th>
           </tr>
         </thead>
         <tbody id="dailyTbody"></tbody>
@@ -311,20 +340,20 @@
   <div class="sheet-box">
     <div class="sheet-title-bar">
       <span>📋 BẢNG 2: CHI TIẾT TẤT CẢ LƯỢT ĐIỀN (BAO GỒM CẢ ĐƠN NHÂN VIÊN ĐÃ XÓA / ĐÃ SỬA)</span>
-      <span style="font-size:12px; color:#fca5a5;">Đơn đã xóa hiện màu đỏ và không cộng trùng vào doanh thu</span>
+      <span style="font-size:12px; color:#fca5a5;">Chỉ Quân được phép sửa/xóa trước khi chốt sổ ngày (kèm thời gian & lý do)</span>
     </div>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
             <th>Ngày & Giờ Làm Xong</th>
-            <th>Trạng Thái</th>
+            <th>Trạng Thái Đơn</th>
             <th>Nhân Viên</th>
-            <th>Khách Hàng / Thanh Toán</th>
+            <th>Khách Hàng & Thanh Toán</th>
             <th>Chi Tiết Dịch Vụ & Lịch Sử Chỉnh Sửa / Lý Do Xóa</th>
             <th>Tổng Tiền</th>
             <th>Hoa Hồng NV</th>
-            <th>Thực Thu Tiệm</th>
+            <th>Trạng Thái Thu Tiền</th>
           </tr>
         </thead>
         <tbody id="recordsTbody"></tbody>
@@ -360,9 +389,60 @@
 
     let historyRecords = [];
     let auditLogs = [];
+    let lockedDays = {};
+    let isAdminUnlocked = false;
 
     function formatVND(num) {
       return Number(num || 0).toLocaleString("vi-VN") + " đ";
+    }
+
+    function isCashPayment(payStr) {
+      return String(payStr || "").toLowerCase().includes("tiền mặt");
+    }
+
+    function getNowTimestamp() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const min = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      return `${dd}/${mm}/${yyyy} ${hh}:${min}:${ss}`;
+    }
+
+    function verifyAdminPin(actionName) {
+      if (isAdminUnlocked) return true;
+      const savedPin = localStorage.getItem("fresco_admin_pin_v23") || "8888";
+      const pin = prompt(`🔒 XÁC NHẬN CHỦ TIỆM — Nhập Mã PIN để [${actionName}]:\n(Mã PIN mặc định: 8888)`);
+      if (pin === null) return false;
+      if (pin.trim() === savedPin) {
+        isAdminUnlocked = true;
+        return true;
+      }
+      alert("❌ Sai Mã PIN Chủ Tiệm!");
+      return false;
+    }
+
+    async function pushToCloud() {
+      localStorage.setItem("fresco_history_v23", JSON.stringify(historyRecords));
+      localStorage.setItem("fresco_audit_v23", JSON.stringify(auditLogs));
+      localStorage.setItem("fresco_locked_days_v23", JSON.stringify(lockedDays));
+      try {
+        await fetch(CLOUD_API_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: "fresco_barber_v22_db",
+            data: {
+              updatedAt: new Date().toISOString(),
+              records: historyRecords,
+              auditLogs: auditLogs,
+              lockedDays: lockedDays
+            }
+          })
+        });
+      } catch (e) {}
     }
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -376,6 +456,7 @@
       try {
         historyRecords = JSON.parse(localStorage.getItem("fresco_history_v23") || "[]");
         auditLogs = JSON.parse(localStorage.getItem("fresco_audit_v23") || "[]");
+        lockedDays = JSON.parse(localStorage.getItem("fresco_locked_days_v23") || "{}");
       } catch (e) {}
     }
 
@@ -388,6 +469,7 @@
         if (json && json.data) {
           const cloudRec = Array.isArray(json.data.records) ? json.data.records : [];
           const cloudAud = Array.isArray(json.data.auditLogs) ? json.data.auditLogs : [];
+          lockedDays = { ...lockedDays, ...(json.data.lockedDays || {}) };
 
           const mapRec = {};
           [...historyRecords, ...cloudRec].forEach(r => {
@@ -406,6 +488,7 @@
 
           localStorage.setItem("fresco_history_v23", JSON.stringify(historyRecords));
           localStorage.setItem("fresco_audit_v23", JSON.stringify(auditLogs));
+          localStorage.setItem("fresco_locked_days_v23", JSON.stringify(lockedDays));
 
           renderDashboard();
           const nowStr = new Date().toLocaleTimeString("vi-VN");
@@ -418,59 +501,167 @@
 
     function resetFilters() {
       document.getElementById("filterStaff").value = "ALL";
-      document.getElementById("filterDate").value = "";
-      document.getElementById("filterMonth").value = "";
+      document.getElementById("filterFromDate").value = "";
+      document.getElementById("filterToDate").value = "";
+      document.getElementById("filterPayment").value = "ALL";
+      document.getElementById("filterCollected").value = "ALL";
+      renderDashboard();
+    }
+
+    function getFilteredRecords() {
+      const staffFilter = document.getElementById("filterStaff").value;
+      const fromDate = document.getElementById("filterFromDate").value;
+      const toDate = document.getElementById("filterToDate").value;
+      const payFilter = document.getElementById("filterPayment").value;
+      const colFilter = document.getElementById("filterCollected").value;
+
+      return historyRecords.filter(r => {
+        if (staffFilter !== "ALL" && r.staffName !== staffFilter) return false;
+        if (fromDate && (r.isoDate || "") < fromDate) return false;
+        if (toDate && (r.isoDate || "") > toDate) return false;
+
+        const isCash = isCashPayment(r.paymentMethod);
+        if (payFilter === "CASH" && !isCash) return false;
+        if (payFilter === "BANK" && isCash) return false;
+
+        const isCol = !!r.collectedByOwner;
+        if (colFilter === "COLLECTED" && !isCol) return false;
+        if (colFilter === "UNCOLLECTED" && isCol) return false;
+
+        return true;
+      });
+    }
+
+    async function markFilteredAsCollected() {
+      const filteredActive = getFilteredRecords().filter(r => r.status !== "DELETED" && !r.collectedByOwner);
+      if (filteredActive.length === 0) {
+        alert("Không có đơn 'Chưa thu tiền' nào trong khoảng ngày đang lọc!");
+        return;
+      }
+      if (!verifyAdminPin(`Xác nhận ĐÃ THU TIỀN cho ${filteredActive.length} đơn đang lọc`)) return;
+
+      let totalRev = 0, totalCash = 0, totalBank = 0, totalNet = 0;
+      filteredActive.forEach(r => {
+        const rev = Number(r.totalRevenue || 0);
+        totalRev += rev;
+        totalNet += Number(r.netShopRevenue || 0);
+        if (isCashPayment(r.paymentMethod)) totalCash += rev;
+        else totalBank += rev;
+      });
+
+      const ok = confirm(
+        `✅ XÁC NHẬN ANH ĐÃ THU TIỀN ĐỢT NÀY (${filteredActive.length} đơn):\n\n` +
+        `• Tổng doanh thu đợt này: ${formatVND(totalRev)}\n` +
+        `  - 💵 Tiền mặt: ${formatVND(totalCash)}\n` +
+        `  - 💳 Tiền tài khoản: ${formatVND(totalBank)}\n` +
+        `• 🏪 Thực thu về tiệm (sau trừ hoa hồng): ${formatVND(totalNet)}\n\n` +
+        `Bấm OK để đánh dấu tất cả ${filteredActive.length} đơn này là "ĐÃ THU TIỀN"!`
+      );
+      if (!ok) return;
+
+      const ts = getNowTimestamp();
+      filteredActive.forEach(r => {
+        r.collectedByOwner = true;
+        r.collectedAt = ts;
+        r.updatedAtMs = Date.now();
+      });
+
+      auditLogs.unshift({
+        auditId: "aud_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        timeMs: Date.now(),
+        actionTime: ts,
+        actionType: "✅ ĐÃ THU TIỀN",
+        staffName: "Chủ tiệm",
+        detailText: `Đã chốt & thu tiền ${filteredActive.length} đơn | Tổng doanh thu: ${formatVND(totalRev)} (Tiền mặt: ${formatVND(totalCash)}, Tài khoản: ${formatVND(totalBank)}) | Thực thu tiệm: ${formatVND(totalNet)}`,
+        reason: "Chốt thu tiền định kỳ"
+      });
+
+      await pushToCloud();
+      renderDashboard();
+    }
+
+    async function toggleDayCollected(isoDate, setCollected) {
+      if (!verifyAdminPin(setCollected ? `Xác nhận ĐÃ THU TIỀN ngày ${isoDate}` : `Đổi về Chưa thu tiền ngày ${isoDate}`)) return;
+      const dayRecs = historyRecords.filter(r => r.isoDate === isoDate && r.status !== "DELETED");
+      if (dayRecs.length === 0) return;
+
+      const ts = getNowTimestamp();
+      dayRecs.forEach(r => {
+        r.collectedByOwner = setCollected;
+        r.collectedAt = setCollected ? ts : "";
+        r.updatedAtMs = Date.now();
+      });
+
+      await pushToCloud();
+      renderDashboard();
+    }
+
+    async function toggleRecordCollected(recId) {
+      const rec = historyRecords.find(r => r.id === recId);
+      if (!rec) return;
+      const nextState = !rec.collectedByOwner;
+      if (!verifyAdminPin(nextState ? "Xác nhận Đã thu tiền đơn này" : "Chuyển đơn về Chưa thu tiền")) return;
+
+      rec.collectedByOwner = nextState;
+      rec.collectedAt = nextState ? getNowTimestamp() : "";
+      rec.updatedAtMs = Date.now();
+
+      await pushToCloud();
       renderDashboard();
     }
 
     function renderDashboard() {
       const staffFilter = document.getElementById("filterStaff").value;
-      const dateFilter = document.getElementById("filterDate").value;
-      const monthFilter = document.getElementById("filterMonth").value;
+      const filteredAll = getFilteredRecords();
 
-      const filteredAll = historyRecords.filter(r => {
-        if (staffFilter !== "ALL" && r.staffName !== staffFilter) return false;
-        if (dateFilter && r.isoDate !== dateFilter) return false;
-        if (monthFilter && r.monthYearStr !== monthFilter) return false;
-        return true;
-      });
-
-      let totBills = 0, totRev = 0, totComm = 0, totNet = 0, totMod = 0;
+      let totBills = 0, totRev = 0, totCash = 0, totBank = 0, totComm = 0, totNet = 0, totUncol = 0, totCol = 0;
       const staffStats = {};
       STAFF_LIST.forEach(s => {
-        staffStats[s] = { bills: 0, srv: 0, rev: 0, comm: 0, net: 0, edited: 0, deleted: 0 };
+        staffStats[s] = { bills: 0, srv: 0, rev: 0, cash: 0, bank: 0, comm: 0, net: 0, uncol: 0, col: 0, edited: 0, deleted: 0 };
       });
 
       filteredAll.forEach(r => {
         if (!staffStats[r.staffName]) {
-          staffStats[r.staffName] = { bills: 0, srv: 0, rev: 0, comm: 0, net: 0, edited: 0, deleted: 0 };
+          staffStats[r.staffName] = { bills: 0, srv: 0, rev: 0, cash: 0, bank: 0, comm: 0, net: 0, uncol: 0, col: 0, edited: 0, deleted: 0 };
         }
         if (r.status === "DELETED") {
-          totMod += 1;
           staffStats[r.staffName].deleted += 1;
         } else {
-          if (r.status === "EDITED") {
-            totMod += 1;
-            staffStats[r.staffName].edited += 1;
-          }
+          if (r.status === "EDITED") staffStats[r.staffName].edited += 1;
+          const rev = Number(r.totalRevenue || 0);
+          const comm = Number(r.totalCommission || 0);
+          const net = Number(r.netShopRevenue || 0);
+          const isCash = isCashPayment(r.paymentMethod);
+
           totBills += 1;
-          totRev += Number(r.totalRevenue || 0);
-          totComm += Number(r.totalCommission || 0);
-          totNet += Number(r.netShopRevenue || 0);
+          totRev += rev;
+          if (isCash) totCash += rev;
+          else totBank += rev;
+          totComm += comm;
+          totNet += net;
+          if (r.collectedByOwner) totCol += rev;
+          else totUncol += rev;
 
           staffStats[r.staffName].bills += 1;
           staffStats[r.staffName].srv += Number(r.serviceCount || 1);
-          staffStats[r.staffName].rev += Number(r.totalRevenue || 0);
-          staffStats[r.staffName].comm += Number(r.totalCommission || 0);
-          staffStats[r.staffName].net += Number(r.netShopRevenue || 0);
+          staffStats[r.staffName].rev += rev;
+          if (isCash) staffStats[r.staffName].cash += rev;
+          else staffStats[r.staffName].bank += rev;
+          staffStats[r.staffName].comm += comm;
+          staffStats[r.staffName].net += net;
+          if (r.collectedByOwner) staffStats[r.staffName].col += rev;
+          else staffStats[r.staffName].uncol += rev;
         }
       });
 
-      document.getElementById("kpiTotalBills").textContent = `${totBills} lượt khách`;
+      document.getElementById("kpiTotalBills").textContent = `${totBills} lượt khách hợp lệ`;
       document.getElementById("kpiTotalRev").textContent = formatVND(totRev);
+      document.getElementById("kpiCashRev").textContent = formatVND(totCash);
+      document.getElementById("kpiBankRev").textContent = formatVND(totBank);
       document.getElementById("kpiTotalComm").textContent = "+" + formatVND(totComm);
       document.getElementById("kpiTotalNet").textContent = formatVND(totNet);
-      document.getElementById("kpiTotalMod").textContent = `${totMod} lần`;
+      document.getElementById("kpiUncollected").textContent = formatVND(totUncol);
+      document.getElementById("kpiCollected").textContent = formatVND(totCol);
 
       // Render thẻ 3 nhân viên: Trung, Thịnh, Quân
       document.getElementById("staffCardsContainer").innerHTML = Object.keys(staffStats).map(name => {
@@ -479,11 +670,16 @@
           <div class="staff-card">
             <div class="staff-head">
               <span>💈 Nhân viên: ${name}</span>
-              <span class="badge staff">${st.bills} lượt khách (${st.srv} DV)</span>
+              <span class="badge staff">${st.bills} khách (${st.srv} DV)</span>
             </div>
             <div class="staff-row"><span>Tổng doanh thu mang về:</span><b style="color:var(--gold)">${formatVND(st.rev)}</b></div>
+            <div class="staff-row"><span>💵 Tiền mặt / 💳 Tài khoản:</span><b>${formatVND(st.cash)} / ${formatVND(st.bank)}</b></div>
             <div class="staff-row"><span>Tổng Hoa hồng được nhận:</span><b style="color:var(--green)">+${formatVND(st.comm)}</b></div>
             <div class="staff-row"><span>Thực thu thuần về tiệm:</span><b style="color:var(--blue)">${formatVND(st.net)}</b></div>
+            <div class="staff-row">
+              <span>⏳ Chưa thu / ✅ Đã thu:</span>
+              <span><b style="color:#fb923c">${formatVND(st.uncol)}</b> / <b style="color:#34d399">${formatVND(st.col)}</b></span>
+            </div>
             <div class="staff-row">
               <span>Lịch sử Sửa / Xóa đơn:</span>
               <b style="color:${(st.edited + st.deleted) > 0 ? "var(--danger)" : "#6ee7b7"}">
@@ -499,20 +695,25 @@
       filteredAll.forEach(r => {
         const key = r.isoDate || r.dateStr;
         if (!dailyMap[key]) {
-          dailyMap[key] = { dateStr: r.dateStr, bills: 0, srv: 0, rev: 0, comm: 0, net: 0, edits: 0, dels: 0, byStaff: {} };
+          dailyMap[key] = { dateStr: r.dateStr, isoDate: key, bills: 0, srv: 0, rev: 0, cash: 0, bank: 0, comm: 0, net: 0, uncol: 0, col: 0, edits: 0, dels: 0, byStaff: {} };
         }
         if (r.status === "DELETED") {
           dailyMap[key].dels += 1;
         } else {
           if (r.status === "EDITED") dailyMap[key].edits += 1;
+          const rev = Number(r.totalRevenue || 0);
           dailyMap[key].bills += 1;
           dailyMap[key].srv += Number(r.serviceCount || 1);
-          dailyMap[key].rev += Number(r.totalRevenue || 0);
+          dailyMap[key].rev += rev;
+          if (isCashPayment(r.paymentMethod)) dailyMap[key].cash += rev;
+          else dailyMap[key].bank += rev;
+          if (r.collectedByOwner) dailyMap[key].col += rev;
+          else dailyMap[key].uncol += rev;
           dailyMap[key].comm += Number(r.totalCommission || 0);
           dailyMap[key].net += Number(r.netShopRevenue || 0);
           if (!dailyMap[key].byStaff[r.staffName]) dailyMap[key].byStaff[r.staffName] = { bills: 0, rev: 0, comm: 0 };
           dailyMap[key].byStaff[r.staffName].bills += 1;
-          dailyMap[key].byStaff[r.staffName].rev += Number(r.totalRevenue || 0);
+          dailyMap[key].byStaff[r.staffName].rev += rev;
           dailyMap[key].byStaff[r.staffName].comm += Number(r.totalCommission || 0);
         }
       });
@@ -520,7 +721,7 @@
       const dailyKeys = Object.keys(dailyMap).sort((a, b) => b.localeCompare(a));
       const dailyTbody = document.getElementById("dailyTbody");
       if (dailyKeys.length === 0) {
-        dailyTbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:22px;">Chưa có dữ liệu thống kê ngày.</td></tr>`;
+        dailyTbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#94a3b8; padding:22px;">Chưa có dữ liệu thống kê ngày khớp bộ lọc.</td></tr>`;
       } else {
         dailyTbody.innerHTML = dailyKeys.map(k => {
           const d = dailyMap[k];
@@ -529,19 +730,32 @@
             return `• <b>${n}</b>: ${s.bills} khách — Doanh thu <b>${formatVND(s.rev)}</b> (Hoa hồng: <b style="color:var(--green)">+${formatVND(s.comm)}</b>)`;
           }).join("<br/>") || "Không có đơn hợp lệ";
 
+          const isAllCol = d.bills > 0 && d.uncol === 0;
+          const colHtml = isAllCol
+            ? `<span class="badge ok">✅ Đã thu tiền (${formatVND(d.col)})</span><br/>
+               <button type="button" class="btn" style="padding:4px 8px; font-size:11px; margin-top:5px;" onclick="toggleDayCollected('${d.isoDate}', false)">↩ Đổi về Chưa thu</button>`
+            : `<span class="badge edit" style="color:#fdba74;">⏳ Chưa thu: ${formatVND(d.uncol)}</span><br/>
+               <button type="button" class="btn green" style="padding:4px 8px; font-size:11px; margin-top:5px;" onclick="toggleDayCollected('${d.isoDate}', true)">✅ Bấm xác nhận Đã Thu</button>`;
+
           return `
             <tr>
-              <td style="white-space:nowrap;"><b>📅 ${d.dateStr}</b></td>
+              <td style="white-space:nowrap;">
+                <b>📅 ${d.dateStr}</b><br/>
+                ${lockedDays[d.isoDate] ? `<span class="badge ok" style="margin-top:4px; background:rgba(59,130,246,0.2); color:#93c5fd;">🔒 Đã chốt sổ ngày</span>` : ""}
+              </td>
               <td><b>${d.bills} khách</b> (${d.srv} DV)</td>
-              <td style="line-height:1.6;">${stLines}</td>
+              <td style="line-height:1.6;">
+                ${stLines}
+                ${d.edits > 0 || d.dels > 0 ? `<div style="margin-top:4px;">${d.edits > 0 ? `<span class="badge edit">✏️ ${d.edits} sửa</span> ` : ""}${d.dels > 0 ? `<span class="badge del">🗑️ ${d.dels} xóa</span>` : ""}</div>` : ""}
+              </td>
+              <td style="white-space:nowrap; font-size:12px; line-height:1.6;">
+                💵 Mặt: <b style="color:#fde68a">${formatVND(d.cash)}</b><br/>
+                💳 TK: <b style="color:#38bdf8">${formatVND(d.bank)}</b>
+              </td>
               <td style="font-weight:800; color:var(--gold); white-space:nowrap;">${formatVND(d.rev)}</td>
               <td style="font-weight:800; color:var(--green); white-space:nowrap;">+${formatVND(d.comm)}</td>
               <td style="font-weight:800; color:var(--blue); white-space:nowrap;">${formatVND(d.net)}</td>
-              <td>
-                ${d.edits > 0 ? `<span class="badge edit">✏️ ${d.edits} sửa</span> ` : ""}
-                ${d.dels > 0 ? `<span class="badge del">🗑️ ${d.dels} xóa</span>` : ""}
-                ${d.edits === 0 && d.dels === 0 ? `<span class="badge ok">✔ Chuẩn</span>` : ""}
-              </td>
+              <td style="white-space:nowrap;">${colHtml}</td>
             </tr>
           `;
         }).join("");
@@ -550,7 +764,7 @@
       // BẢNG 2: CHI TIẾT TẤT CẢ CA LÀM
       const recTbody = document.getElementById("recordsTbody");
       if (filteredAll.length === 0) {
-        recTbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#94a3b8; padding:22px;">Chưa có lượt điền nào.</td></tr>`;
+        recTbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#94a3b8; padding:22px;">Chưa có lượt điền nào khớp bộ lọc.</td></tr>`;
       } else {
         recTbody.innerHTML = filteredAll.map(r => {
           const isDel = r.status === "DELETED";
@@ -576,12 +790,27 @@
             `).join("");
           }
 
+          const isCash = isCashPayment(r.paymentMethod);
+          const payTag = isCash
+            ? `<span class="badge edit" style="background:rgba(251,191,36,0.2); color:#fde68a;">💵 Tiền mặt</span>`
+            : `<span class="badge ok" style="background:rgba(56,189,248,0.2); color:#7dd3fc;">💳 Tiền tài khoản</span>`;
+
+          const colHtml = isDel
+            ? `<span style="color:#94a3b8; font-size:11.5px;">Đơn đã hủy</span>`
+            : (r.collectedByOwner
+              ? `<span class="badge ok">✅ Đã thu tiền</span><br/><span style="font-size:11px; color:#94a3b8;">${r.collectedAt || ""}</span><br/><button type="button" class="btn" style="padding:3px 7px; font-size:11px; margin-top:4px;" onclick="toggleRecordCollected('${r.id}')">↩ Hoàn tác</button>`
+              : `<span class="badge edit" style="color:#fdba74;">⏳ Chưa thu tiền</span><br/><button type="button" class="btn green" style="padding:3px 7px; font-size:11px; margin-top:4px;" onclick="toggleRecordCollected('${r.id}')">✅ Bấm Đã thu</button>`);
+
           return `
             <tr class="${isDel ? "row-deleted" : (isEd ? "row-edited" : "")}">
               <td style="white-space:nowrap;"><b>${r.dateStr}</b><br/><span style="color:var(--green); font-size:12px;">⏰ ${r.timeStr}</span></td>
               <td>${stBadge}</td>
               <td><span class="badge staff">${r.staffName}</span></td>
-              <td>${r.customerInfo || "Khách lẻ"}<br/><span style="font-size:11.5px; color:#94a3b8;">${r.paymentMethod} • ${r.priceModeLabel}</span></td>
+              <td>
+                ${payTag}<br/>
+                <div style="margin-top:4px;">${r.customerInfo || "Khách lẻ"}</div>
+                <span style="font-size:11px; color:#94a3b8;">${r.priceModeLabel}</span>
+              </td>
               <td style="line-height:1.5;">
                 <div style="${isDel ? "text-decoration:line-through;" : ""}">${r.servicesSummary}</div>
                 ${r.notesOrLinks ? `<div style="font-size:11.5px; color:#93c5fd; margin-top:3px;">📎 ${r.notesOrLinks}</div>` : ""}
@@ -589,7 +818,7 @@
               </td>
               <td style="font-weight:800; color:var(--gold); white-space:nowrap; ${isDel ? "text-decoration:line-through;" : ""}">${formatVND(r.totalRevenue)}</td>
               <td style="font-weight:800; color:var(--green); white-space:nowrap; ${isDel ? "text-decoration:line-through;" : ""}">+${formatVND(r.totalCommission)}</td>
-              <td style="font-weight:800; color:var(--blue); white-space:nowrap; ${isDel ? "text-decoration:line-through;" : ""}">${formatVND(r.netShopRevenue)}</td>
+              <td style="white-space:nowrap;">${colHtml}</td>
             </tr>
           `;
         }).join("");
@@ -597,7 +826,7 @@
 
       // BẢNG 3: NHẬT KÝ HỘP ĐEN (AUDIT LOG)
       const audTbody = document.getElementById("auditTbody");
-      const filteredAud = auditLogs.filter(a => staffFilter === "ALL" || a.staffName === staffFilter);
+      const filteredAud = auditLogs.filter(a => staffFilter === "ALL" || String(a.staffName || "").includes(staffFilter));
       if (filteredAud.length === 0) {
         audTbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#94a3b8; padding:22px;">Chưa có lịch sử thao tác nào.</td></tr>`;
       } else {
