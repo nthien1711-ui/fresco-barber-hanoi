@@ -843,13 +843,13 @@
         <select id="staffSelect"></select>
       </div>
 
-      <!-- 2. Ngày, Giờ, Tháng, Năm cụ thể -->
+      <!-- 2. Ngày, Giờ, Tháng, Năm cụ thể (KHÓA CHỐNG GIAN LẬN ĐIỀN LÙI NGÀY) -->
       <div class="field-card">
         <div class="field-label-row">
-          <label class="field-label" for="workDateTime">2. Ngày / Tháng / Năm & Giờ làm xong</label>
-          <span class="field-counter" style="cursor:pointer; color:#34d399;" onclick="setNowDateTime()">⟳ Lấy giờ hiện tại</span>
+          <label class="field-label" for="workDateTime">2. Ngày & Giờ Thực Tế (Tự động khóa)</label>
+          <span class="field-counter" id="unlockDateBtn" style="cursor:pointer; color:#fbbf24;" onclick="unlockDateTimeWithPin()">🔒 Mở khóa giờ (Chủ tiệm)</span>
         </div>
-        <input type="datetime-local" id="workDateTime" step="1" />
+        <input type="datetime-local" id="workDateTime" step="1" disabled title="Giờ thực tế tự động khóa để chống điền lùi ngày" style="opacity:0.85; cursor:not-allowed;" />
       </div>
 
       <!-- 3. Bảng giá áp dụng -->
@@ -1077,6 +1077,7 @@
     ];
 
     const DEFAULT_STAFF = ["Trung", "Thịnh", "Quân"];
+    const EDIT_WINDOW_MINUTES = 15; // Chỉ cho nhân viên tự sửa/xóa trong 15 phút đầu sau khi gửi
 
     let priceMode = "vi";
     let servicesData = [];
@@ -1085,6 +1086,35 @@
     let historyRecords = [];
     let auditLogs = [];
     let editingRecordId = null;
+    let isAdminUnlocked = false;
+    let isDateTimeUnlocked = false;
+
+    function getAdminPin() {
+      return localStorage.getItem("fresco_admin_pin_v23") || "8888";
+    }
+
+    function verifyAdminPin(actionName) {
+      if (isAdminUnlocked) return true;
+      const pin = prompt(`🔒 CHỐNG GIAN LẬN — Yêu cầu Mã PIN Chủ Tiệm để [${actionName}]:\n(Mã PIN mặc định của anh là: 8888)`);
+      if (pin === null) return false;
+      if (pin.trim() === getAdminPin()) {
+        isAdminUnlocked = true;
+        return true;
+      }
+      showToast("❌ Sai Mã PIN Chủ Tiệm! Nhân viên không có quyền thực hiện thao tác này.", "error");
+      return false;
+    }
+
+    function unlockDateTimeWithPin() {
+      if (!verifyAdminPin("Mở khóa chỉnh lùi Ngày/Giờ")) return;
+      isDateTimeUnlocked = true;
+      const dtInput = document.getElementById("workDateTime");
+      dtInput.disabled = false;
+      dtInput.style.cursor = "pointer";
+      document.getElementById("unlockDateBtn").textContent = "🔓 Đã mở khóa chỉnh giờ (Chủ tiệm)";
+      document.getElementById("unlockDateBtn").style.color = "#34d399";
+      showToast("🔓 Đã mở khóa ô Ngày/Giờ cho Chủ tiệm!", "success");
+    }
 
     // =========================================================================
     // 2. KHỞI TẠO & ĐỒNG BỘ ĐÁM MÂY (CLOUD SYNC)
@@ -1130,6 +1160,9 @@
         const p = getNowParts(now);
         document.getElementById("liveClockText").textContent =
           `${days[now.getDay()]}, Ngày ${p.dateStr} — ${p.timeStr}`;
+        if (!isDateTimeUnlocked && !editingRecordId) {
+          setNowDateTime();
+        }
       }
       tick();
       setInterval(tick, 1000);
@@ -1375,8 +1408,19 @@
 
     function updateServiceCustomPrice(srvId, val) {
       if (!selectedMap[srvId]) return;
-      selectedMap[srvId].customPrice = Math.max(0, Number(val) || 0);
       const srv = servicesData.find(s => s.id === srvId);
+      const minMenuPrice = srv ? (priceMode === "vi" ? srv.priceVi : srv.priceEn) : 0;
+      let numVal = Math.max(0, Number(val) || 0);
+
+      // Chống nhân viên tự ý hạ giá thấp hơn giá niêm yết trên Menu
+      if (!isAdminUnlocked && numVal < minMenuPrice) {
+        numVal = minMenuPrice;
+        showToast(`🔒 Chống gian lận: Không được nhập giá thấp hơn giá Menu niêm yết (${formatVND(minMenuPrice)})!`, "error");
+        renderServicesChecklist();
+        return;
+      }
+
+      selectedMap[srvId].customPrice = numVal;
       if (srv) {
         const lineTotal = selectedMap[srvId].customPrice * (selectedMap[srvId].qty || 1);
         const lineComm = Math.round(lineTotal * (srv.commRate / 100));
@@ -1635,9 +1679,20 @@
     // =========================================================================
     // 5. CHỨC NĂNG SỬA ĐƠN & XÓA ĐƠN (KHÔNG MẤT DẤU LỊCH SỬ)
     // =========================================================================
+    function isRecordLockedByTime(rec) {
+      const ageMs = Date.now() - Number(rec.createdAtMs || 0);
+      return ageMs > EDIT_WINDOW_MINUTES * 60 * 1000;
+    }
+
     function startEditRecord(recId) {
       const rec = historyRecords.find(r => r.id === recId);
       if (!rec) return;
+
+      if (isRecordLockedByTime(rec)) {
+        if (!verifyAdminPin(`Sửa đơn đã chốt sổ quá ${EDIT_WINDOW_MINUTES} phút (${rec.dateStr} ${rec.timeStr})`)) {
+          return;
+        }
+      }
 
       editingRecordId = recId;
       document.getElementById("staffSelect").value = rec.staffName;
@@ -1676,6 +1731,12 @@
     async function softDeleteRecord(recId) {
       const rec = historyRecords.find(r => r.id === recId);
       if (!rec) return;
+
+      if (isRecordLockedByTime(rec)) {
+        if (!verifyAdminPin(`Xóa đơn đã chốt sổ quá ${EDIT_WINDOW_MINUTES} phút (${rec.dateStr} ${rec.timeStr})`)) {
+          return;
+        }
+      }
 
       const reason = prompt(
         `⚠️ XÓA ĐƠN ĐỂ ĐIỀN LẠI:\nĐơn của ${rec.staffName} (${formatVND(rec.totalRevenue)}).\nNhập lý do xóa/hủy đơn này (Đơn sẽ chuyển sang trạng thái ĐÃ XÓA để chủ tiệm vẫn kiểm tra được lịch sử):`,
@@ -2124,6 +2185,9 @@
     function toggleConfig() {
       const body = document.getElementById("configBody");
       const arrow = document.getElementById("configArrow");
+      if (!body.classList.contains("open")) {
+        if (!verifyAdminPin("Mở Cấu hình Bảng giá & % Hoa hồng")) return;
+      }
       body.classList.toggle("open");
       arrow.textContent = body.classList.contains("open") ? "▲" : "▼";
     }
