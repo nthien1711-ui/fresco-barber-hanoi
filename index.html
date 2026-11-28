@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FRESCO BARBER HANOI - Kiểm Soát Dịch Vụ & Tính Hoa Hồng</title>
+  <style>
+    :root {
+      --bg-main: #111322;
+      --bg-card: #1d2030;
+      --bg-panel: #25293c;
+      --bg-input: #171a28;
+      --border: #333852;
+      --border-active: #a855f7;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-start: #8b5cf6;
+      --accent-end: #ec4899;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.16);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.15);
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1e1b4b 0%, #0f101e 55%, #090a12 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 24px 14px 60px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 780px;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 26px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rocket-icon {
+      font-size: 28px;
+      filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.5));
+    }
+
+    .app-title {
+      font-size: 26px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #c084fc 0%, #f472b6 60%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-version {
+      background: rgba(168, 85, 247, 0.18);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .shop-sub {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    /* Live Timestamp Bar */
+    .live-clock-bar {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #10b981;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+
+    /* Collapsible Config Box */
+    .config-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    .config-header {
+      padding: 15px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 600;
+      font-size: 14.5px;
+      transition: background 0.2s;
+    }
+
+    .config-header:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .config-body {
+      display: none;
+      padding: 18px;
+      border-top: 1px solid var(--border);
+      background: #1a1d2d;
+    }
+
+    .config-body.open {
+      display: block;
+    }
+
+    .config-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .config-tab {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .config-tab.active {
+      background: linear-gradient(90deg, var(--accent-start), var(--accent-end));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* Form Grid Layout (like screenshot) */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .app-container {
+        padding: 18px 14px;
+      }
+    }
+
+    .field-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .field-card.full {
+      margin-bottom: 14px;
+    }
+
+    .field-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .field-label {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .field-counter {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="datetime-local"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid #2e334d;
+      color: var(--text-main);
+      padding: 11px 13px;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--border-active);
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
+    }
+
+    /* Menu Type Switcher (Khách Việt / Khách Quốc Tế) */
+    .menu-mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mode-btn {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #353b58;
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .mode-btn.active {
+      background: rgba(168, 85, 247, 0.2);
+      border-color: #a855f7;
+      color: #fff;
+    }
+
+    /* Services Checklist */
+    .category-block {
+      margin-top: 14px;
+      border: 1px solid #323750;
+      border-radius: 10px;
+      background: #191c2b;
+      overflow: hidden;
+    }
+
+    .category-block:first-of-type {
+      margin-top: 4px;
+    }
+
+    .category-title-bar {
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid #2c3148;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+      letter-spacing: 0.3px;
+    }
+
+    .cat-badge {
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: rgba(212, 175, 55, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+    }
+
+    .service-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .service-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .service-item {
+      border: 1px solid #2b3048;
+      background: var(--bg-panel);
+      border-radius: 9px;
+      padding: 10px 12px;
+      transition: all 0.18s;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .service-item:hover {
+      border-color: #4b5582;
+    }
+
+    .service-item.selected {
+      border-color: #a855f7;
+      background: rgba(168, 85, 247, 0.12);
+      box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.25);
+    }
+
+    .srv-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .srv-check-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      flex: 1;
+    }
+
+    .srv-checkbox {
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
+      accent-color: #a855f7;
+      cursor: pointer;
+    }
+
+    .srv-name-vi {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #f8fafc;
+      line-height: 1.3;
+    }
+
+    .srv-name-en {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .srv-meta {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .srv-price-tag {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fbbf24;
+    }
+
+    .srv-comm-tag {
+      font-size: 11px;
+      color: #c084fc;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    /* Expanded controls when a service is checked */
+    .srv-controls {
+      display: none;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.12);
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .service-item.selected .srv-controls {
+      display: flex;
+    }
+
+    .srv-input-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .srv-input-group input {
+      width: 95px;
+      padding: 5px 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fbbf24;
+      text-align: right;
+    }
+
+    .srv-qty-input {
+      width: 52px !important;
+      color: #fff !important;
+      text-align: center !important;
+    }
+
+    .srv-quick-prices {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      width: 100%;
+      margin-top: 2px;
+    }
+
+    .quick-p-btn {
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 5px;
+      border: 1px solid #434a6b;
+      background: #151826;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    .quick-p-btn:hover {
+      border-color: #a855f7;
+      color: #fff;
+    }
+
+    .srv-calc-result {
+      font-size: 12px;
+      color: #34d399;
+      font-weight: 700;
+      margin-left: auto;
+    }
+
+    /* Action Mini Buttons Row (like Dán Link / Xóa tất cả) */
+    .mini-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .btn-secondary {
+      background: #2e334b;
+      border: 1px solid #3f4666;
+      color: #e2e8f0;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-secondary:hover {
+      background: #383e5b;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.99);
+    }
+
+    /* Live Calculation Summary Box */
+    .summary-card {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.14) 0%, rgba(236, 72, 153, 0.1) 100%);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 560px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+        text-align: left;
+      }
+      .sum-box {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+
+    .sum-box {
+      background: rgba(17, 19, 34, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .sum-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .sum-val {
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .sum-val.total { color: #fbbf24; }
+    .sum-val.comm { color: #34d399; }
+    .sum-val.net { color: #60a5fa; }
+
+    .selected-breakdown {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    /* Primary Submit & Google Auth Check Buttons */
+    .btn-submit-main {
+      width: 100%;
+      padding: 15px 20px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #9333ea 0%, #db2777 100%);
+      color: #ffffff;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(168, 85, 247, 0.35);
+      transition: opacity 0.2s, transform 0.1s;
+      margin-bottom: 10px;
+    }
+
+    .btn-submit-main:hover {
+      opacity: 0.95;
+    }
+
+    .btn-submit-main:active {
+      transform: scale(0.995);
+    }
+
+    .btn-google-check {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 10px;
+      border: 1px solid #333852;
+      background: #23273a;
+      color: #cbd5e1;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+
+    .btn-google-check:hover {
+      background: #2c3149;
+    }
+
+    /* Status Alert */
+    .status-toast {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 15px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .status-toast.success {
+      display: block;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .status-toast.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    /* History & Staff Control Section */
+    .history-section {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .history-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filter-bar select,
+    .filter-bar input {
+      width: auto;
+      min-width: 140px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-input);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid #262b40;
+    }
+
+    th {
+      background: #202437;
+      color: #94a3b8;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .badge-staff {
+      background: rgba(168, 85, 247, 0.2);
+      color: #e9d5ff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .staff-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .staff-stat-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .staff-stat-name {
+      font-weight: 700;
+      font-size: 14px;
+      color: #f8fafc;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .staff-stat-line {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3px;
+    }
+
+    /* Config Table */
+    .cfg-group-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .cfg-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 8px;
+    }
+
+    .cfg-help {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .code-box {
+      background: #0d0f1a;
+      border: 1px solid #2b3048;
+      border-radius: 8px;
+      padding: 10px;
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      color: #a5b4fc;
+      max-height: 180px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- HEADER -->
+    <div class="header">
+      <div class="title-row">
+        <span class="rocket-icon">💈</span>
+        <h1 class="app-title">FRESCO BARBER HANOI</h1>
+        <span class="badge-version">v22 (Tức Thì)</span>
+      </div>
+      <div class="shop-sub">50 P. Thuốc Bắc, Hàng Bồ, Hoàn Kiếm, Hà Nội • Hotline: 0901.396.384</div>
+      <div class="live-clock-bar">
+        <span class="pulse-dot"></span>
+        <span id="liveClockText">Đang tải thời gian thực...</span>
+      </div>
+    </div>
+
+    <!-- COLLAPSIBLE CONFIGURATION -->
+    <div class="config-box">
+      <div class="config-header" onclick="toggleConfig()">
+        <span>⚙️ Cấu hình Form, Nhân sự & Tỷ lệ Hoa hồng (Bấm để mở/đóng)</span>
+        <span id="configArrow">▼</span>
+      </div>
+      <div class="config-body" id="configBody">
+        <div class="config-tabs">
+          <button class="config-tab active" onclick="switchCfgTab('tabConnect', this)">1. Kết nối Google Sheet / Form</button>
+          <button class="config-tab" onclick="switchCfgTab('tabStaff', this)">2. Danh sách Nhân viên</button>
+          <button class="config-tab" onclick="switchCfgTab('tabServices', this)">3. Bảng giá & % Hoa hồng</button>
+        </div>
+
+        <!-- TAB 1: GOOGLE SHEETS & GOOGLE FORM -->
+        <div class="tab-pane active" id="tabConnect">
+          <div class="cfg-group-box">
+            <div class="cfg-title">🟢 Cách 1: Gửi trực tiếp vào Google Sheets (Khuyên dùng - Tự chia cột chuẩn)</div>
+            <div class="cfg-help">
+              Dán link <b>Web App URL (Google Apps Script)</b> vào ô dưới để mỗi lần nhân viên bấm gửi, dữ liệu tự động nhảy vào Google Sheet kèm đầy đủ Ngày, Giờ, Tháng, Năm, Dịch vụ, Thành tiền và Hoa hồng.
+            </div>
+            <input type="text" id="cfgSheetWebhook" placeholder="https://script.google.com/macros/s/......./exec" onchange="saveAllConfig()" style="margin-bottom: 10px;" />
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-secondary" onclick="toggleAppsScriptGuide()">📖 Xem mã Google Apps Script mẫu</button>
+              <button type="button" class="btn-secondary" onclick="copyAppsScriptCode()">📋 Copy mã Apps Script</button>
+            </div>
+            <div id="appsScriptGuide" style="display:none; margin-top:10px;">
+              <div class="cfg-help">
+                <b>Hướng dẫn cài 1 lần (2 phút):</b> Mở file Google Sheet của anh &rarr; menu <b>Tiện ích mở rộng (Extensions)</b> &rarr; <b>Apps Script</b> &rarr; Xóa code cũ, dán đoạn code dưới đây vào &rarr; Bấm <b>Triển khai (Deploy) &rarr; Triển khai mới &rarr; Ứng dụng web</b> (Quyền truy cập: <i>Bất kỳ ai / Anyone</i>) &rarr; Copy URL dán vào ô trên.
+              </div>
+              <div class="code-box" id="appsScriptCodeText">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow([
+      "Thời gian gửi", "Ngày/Tháng/Năm", "Giờ:Phút:Giây", "Tháng/Năm",
+      "Tên Nhân Viên", "Bảng Giá", "Khách Hàng / Nguồn", "Chi Tiết Dịch Vụ",
+      "Số Lượng DV", "Tổng Tiền Khách Trả (VNĐ)", "Tiền Hoa Hồng NV (VNĐ)",
+      "Thực Thu Về Tiệm (VNĐ)", "Thanh Toán", "Link Ảnh / Ghi Chú"
+    ]);
+  }
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    data.fullTimestamp, data.dateStr, data.timeStr, data.monthYearStr,
+    data.staffName, data.priceModeLabel, data.customerInfo, data.servicesSummary,
+    data.serviceCount, data.totalRevenue, data.totalCommission,
+    data.netShopRevenue, data.paymentMethod, data.notesOrLinks
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({status: "ok"})).setMimeType(ContentService.MimeType.JSON);
+}</div>
+            </div>
+          </div>
+
+          <div class="cfg-group-box">
+            <div class="cfg-title">🟣 Cách 2: Gửi qua Google Form (Tương thích kiểu Seeding Form truyền thống)</div>
+            <div class="cfg-help">
+              Nếu anh dùng Google Form: lấy <b>Link tạo sẵn (Get pre-filled link)</b> trong Google Form, dán vào ô dưới rồi bấm nút <b>Tự động tách Entry</b>.
+            </div>
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+              <input type="text" id="prefillUrlInput" placeholder="Dán link Pre-filled Google Form vào đây để tự lấy mã entry..." />
+              <button type="button" class="btn-secondary" style="white-space:nowrap;" onclick="extractEntriesFromPrefill()">🪄 Tự tách Entry</button>
+            </div>
+            <div class="grid-2" style="margin-bottom:8px;">
+              <div>
+                <label class="cfg-help">Link Google Form (formResponse hoặc viewform)</label>
+                <input type="text" id="cfgFormUrl" placeholder="https://docs.google.com/forms/d/e/.../formResponse" onchange="saveAllConfig()" />
+              </div>
+              <div>
+                <label class="cfg-help">Entry 1: Ngày Giờ / Thời gian</label>
+                <input type="text" id="cfgEntryTime" placeholder="VD: entry.111111" onchange="saveAllConfig()" />
+              </div>
+              <div>
+                <label class="cfg-help">Entry 2: Tên Nhân Viên</label>
+                <input type="text" id="cfgEntryStaff" placeholder="VD: entry.222222" onchange="saveAllConfig()" />
+              </div>
+              <div>
+                <label class="cfg-help">Entry 3: Dịch vụ & Chi tiết</label>
+                <input type="text" id="cfgEntryServices" placeholder="VD: entry.333333" onchange="saveAllConfig()" />
+              </div>
+              <div>
+                <label class="cfg-help">Entry 4: Tổng Thành Tiền</label>
+                <input type="text" id="cfgEntryTotal" placeholder="VD: entry.444444" onchange="saveAllConfig()" />
+              </div>
+              <div>
+                <label class="cfg-help">Entry 5: Tiền Hoa Hồng Nhân Viên</label>
+                <input type="text" id="cfgEntryComm" placeholder="VD: entry.555555" onchange="saveAllConfig()" />
+              </div>
+              <div>
+                <label class="cfg-help">Entry 6: Khách hàng / Thanh toán / Link ảnh</label>
+                <input type="text" id="cfgEntryNote" placeholder="VD: entry.666666" onchange="saveAllConfig()" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: STAFF LIST -->
+        <div class="tab-pane" id="tabStaff">
+          <div class="cfg-group-box">
+            <div class="cfg-title">👥 Danh sách Nhân viên / Thợ Barber (Mỗi tên 1 dòng)</div>
+            <div class="cfg-help">Anh nhập tên các bạn nhân viên tại FRESCO BARBER HANOI (mỗi dòng 1 người). Bấm Lưu là mục số 1 bên ngoài tự cập nhật ngay.</div>
+            <textarea id="cfgStaffTextarea" rows="6" placeholder="Mỗi nhân viên 1 dòng..."></textarea>
+            <button type="button" class="btn-secondary" style="margin-top:10px;" onclick="saveStaffList()">💾 Lưu danh sách Nhân viên</button>
+          </div>
+        </div>
+
+        <!-- TAB 3: SERVICES & COMMISSION RATES -->
+        <div class="tab-pane" id="tabServices">
+          <div class="cfg-group-box">
+            <div class="cfg-title">⚡ Chỉnh nhanh % Hoa Hồng theo Nhóm dịch vụ</div>
+            <div class="grid-2" style="grid-template-columns: repeat(3, 1fr); gap:10px; margin-bottom:10px;">
+              <div>
+                <label class="cfg-help">Nhóm Cắt / Râu / Ráy tai (%)</label>
+                <input type="number" id="bulkCommCut" value="30" onchange="applyBulkCommission('cut', this.value)" />
+              </div>
+              <div>
+                <label class="cfg-help">Nhóm Hóa Chất (%)</label>
+                <input type="number" id="bulkCommChem" value="35" onchange="applyBulkCommission('chem', this.value)" />
+              </div>
+              <div>
+                <label class="cfg-help">Nhóm Gội / Massage / Da (%)</label>
+                <input type="number" id="bulkCommWash" value="30" onchange="applyBulkCommission('wash', this.value)" />
+              </div>
+            </div>
+            <div class="cfg-help">Anh cũng có thể sửa giá hoặc % hoa hồng riêng của từng món ở bảng dưới, hoặc thêm món mới:</div>
+            <div class="table-wrap" style="max-height: 300px; overflow-y:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tên dịch vụ (VN)</th>
+                    <th>Giá Việt (đ)</th>
+                    <th>Giá EN (đ)</th>
+                    <th>% Hoa hồng</th>
+                  </tr>
+                </thead>
+                <tbody id="cfgServiceTableBody"></tbody>
+              </table>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+              <button type="button" class="btn-secondary" onclick="addNewCustomService()">➕ Thêm dịch vụ mới</button>
+              <button type="button" class="btn-secondary" onclick="resetDefaultServices()">🔄 Khôi phục Menu Fresco Barber gốc</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN FORM GRID (1 -> 4) -->
+    <div class="grid-2">
+      <!-- 1. Chọn Tên Nhân Viên -->
+      <div class="field-card">
+        <div class="field-label-row">
+          <label class="field-label" for="staffSelect">1. Chọn Tên Nhân Viên</label>
+        </div>
+        <select id="staffSelect"></select>
+      </div>
+
+      <!-- 2. Ngày, Giờ, Tháng, Năm cụ thể -->
+      <div class="field-card">
+        <div class="field-label-row">
+          <label class="field-label" for="workDateTime">2. Ngày / Tháng / Năm & Giờ làm xong</label>
+          <span class="field-counter" style="cursor:pointer; color:#34d399;" onclick="setNowDateTime()">⟳ Lấy giờ hiện tại</span>
+        </div>
+        <input type="datetime-local" id="workDateTime" step="1" />
+      </div>
+
+      <!-- 3. Bảng giá áp dụng (Khách Việt / Khách Quốc tế) -->
+      <div class="field-card">
+        <div class="field-label-row">
+          <label class="field-label">3. Chọn Bảng Giá Khách Hàng</label>
+        </div>
+        <div class="menu-mode-switch">
+          <button type="button" class="mode-btn active" id="modeBtnVI" onclick="setPriceMode('vi')">🇻🇳 Khách Việt (Bảng VN)</button>
+          <button type="button" class="mode-btn" id="modeBtnEN" onclick="setPriceMode('en')">🌍 Khách Quốc Tế (Price List)</button>
+        </div>
+      </div>
+
+      <!-- 4. Tên khách / Nguồn & Hình thức thanh toán -->
+      <div class="field-card">
+        <div class="field-label-row">
+          <label class="field-label">4. Tên Khách / Nguồn & Thanh Toán</label>
+        </div>
+        <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:8px;">
+          <input type="text" id="customerInput" placeholder="VD: Khách Walk-in / Tiktok" />
+          <select id="paymentSelect">
+            <option value="Chuyển khoản">💳 Chuyển khoản</option>
+            <option value="Tiền mặt">💵 Tiền mặt</option>
+            <option value="Quẹt thẻ">🏧 Quẹt thẻ</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. CHỌN DỊCH VỤ FRESCO BARBER (Từ Menu C:\Tiktok) -->
+    <div class="field-card full">
+      <div class="field-label-row">
+        <span class="field-label">5. Chọn Dịch Vụ Nhân Viên Đã Làm (Tự động tính Thành Tiền & Hoa Hồng)</span>
+        <span class="field-counter" id="selectedCountText">Đã chọn: 0 dịch vụ</span>
+      </div>
+
+      <div class="mini-btn-row">
+        <button type="button" class="btn-secondary" onclick="selectPopularCombo()">⚡ Chọn nhanh: Cắt + Gội cơ bản</button>
+        <button type="button" class="btn-secondary" onclick="clearAllSelectedServices()">🗑️ Bỏ chọn tất cả dịch vụ</button>
+      </div>
+
+      <!-- Danh sách dịch vụ render theo 3 nhóm của Menu Fresco Barber -->
+      <div id="servicesContainer"></div>
+    </div>
+
+    <!-- BẢNG TỰ ĐỘNG TÍNH THÀNH TIỀN & HOA HỒNG -->
+    <div class="summary-card">
+      <div class="summary-grid">
+        <div class="sum-box">
+          <div class="sum-label">💰 Tổng Thành Tiền (Khách trả)</div>
+          <div class="sum-val total" id="sumTotalRevenue">0 đ</div>
+        </div>
+        <div class="sum-box">
+          <div class="sum-label">🎁 Hoa Hồng Nhân Viên Nhận</div>
+          <div class="sum-val comm" id="sumTotalCommission">0 đ</div>
+        </div>
+        <div class="sum-box">
+          <div class="sum-label">🏪 Thực Thu Về Tiệm</div>
+          <div class="sum-val net" id="sumNetShop">0 đ</div>
+        </div>
+      </div>
+      <div class="selected-breakdown" id="summaryBreakdown">
+        Chưa chọn dịch vụ nào. Hãy tích chọn dịch vụ nhân viên vừa thực hiện ở mục 5.
+      </div>
+    </div>
+
+    <!-- 6. DÁN LINK ẢNH NGHIỆM THU / GHI CHÚ (Giống mục 5 trên bản gốc) -->
+    <div class="field-card full">
+      <div class="field-label-row">
+        <label class="field-label" for="linksTextarea">6. Dán Link ảnh Bill / Ảnh Tóc hoặc Ghi chú thêm (Tùy chọn)</label>
+        <span class="field-counter" id="linkCountText">Số dòng: 0</span>
+      </div>
+      <div class="mini-btn-row">
+        <button type="button" class="btn-secondary" onclick="pasteFromClipboard()">📋 Dán Link / Ghi chú</button>
+        <button type="button" class="btn-secondary" onclick="clearLinksTextarea()">🗑️ Xóa ô ghi chú</button>
+      </div>
+      <textarea id="linksTextarea" rows="3" placeholder="Dán link ảnh chụp bill / ảnh khách hoặc ghi chú thêm (nếu có)..." oninput="updateLinkCount()"></textarea>
+    </div>
+
+    <!-- NÚT GỬI CHÍNH & NÚT KIỂM TRA ĐĂNG NHẬP GOOGLE -->
+    <button type="button" class="btn-submit-main" id="btnSubmitMain" onclick="submitWorkRecord()">
+      🚀 Gửi Báo Cáo & Tính Hoa Hồng
+    </button>
+
+    <button type="button" class="btn-google-check" onclick="checkGoogleLogin()">
+      🔒 Lần đầu sử dụng: Kiểm tra Đăng nhập Google
+    </button>
+
+    <div id="statusToast" class="status-toast"></div>
+
+    <!-- BẢNG KIỂM SOÁT NHÂN VIÊN & THỐNGKÊ DOANH THU / HOA HỒNG -->
+    <div class="history-section">
+      <div class="history-header">
+        <div class="history-title">📊 Bảng Kiểm Soát Nhân Viên & Tổng Kết Hoa Hồng</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" onclick="exportHistoryCSV()">📥 Xuất File Excel (.CSV)</button>
+          <button type="button" class="btn-secondary" onclick="clearHistoryRecords()">🗑️ Xóa lịch sử máy</button>
+        </div>
+      </div>
+
+      <!-- Bộ lọc theo Nhân viên & Ngày/Tháng -->
+      <div class="filter-bar">
+        <select id="filterStaff" onchange="renderHistoryAndStats()">
+          <option value="ALL">👤 Tất cả nhân viên</option>
+        </select>
+        <input type="date" id="filterDate" onchange="renderHistoryAndStats()" title="Lọc theo ngày cụ thể" />
+        <input type="month" id="filterMonth" onchange="renderHistoryAndStats()" title="Lọc theo tháng" />
+        <button type="button" class="btn-secondary" onclick="resetFilters()">Tất cả thời gian</button>
+      </div>
+
+      <!-- Thẻ tổng hợp theo từng nhân viên -->
+      <div class="staff-stats-grid" id="staffStatsGrid"></div>
+
+      <!-- Bảng chi tiết từng lượt làm -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ngày / Giờ cụ thể</th>
+              <th>Nhân viên</th>
+              <th>Dịch vụ thực hiện (Chi tiết hoa hồng)</th>
+              <th>Thành tiền</th>
+              <th>Hoa hồng NV</th>
+              <th>Về tiệm</th>
+              <th>Xóa</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU MENU GỐC FRESCO BARBER HANOI (TỪ 2 ẢNH TRONG C:\Tiktok)
+    // =========================================================================
+    const DEFAULT_SERVICES = [
+      // NHÓM 1: BẢNG GIÁ CẮT - RÂU - WAX - RÁY TAI (Mặc định Hoa hồng 30%)
+      {
+        id: "basic_haircut",
+        cat: "cut",
+        catTitle: "✂️ CẮT TÓC • CẠO RÂU • WAX • RÁY TAI",
+        nameVi: "Cắt tóc nam cơ bản",
+        nameEn: "Basic Man Haircut",
+        priceVi: 200000,
+        priceEn: 250000,
+        commRate: 30
+      },
+      {
+        id: "haircut_beard",
+        cat: "cut",
+        catTitle: "✂️ CẮT TÓC • CẠO RÂU • WAX • RÁY TAI",
+        nameVi: "Cắt tóc & Tỉa râu",
+        nameEn: "Haircut and Beard",
+        priceVi: 300000,
+        priceEn: 350000,
+        commRate: 30
+      },
+      {
+        id: "beard_trim",
+        cat: "cut",
+        catTitle: "✂️ CẮT TÓC • CẠO RÂU • WAX • RÁY TAI",
+        nameVi: "Cạo mặt / Tỉa râu",
+        nameEn: "Beard Trim",
+        priceVi: 100000,
+        priceEn: 150000,
+        commRate: 30
+      },
+      {
+        id: "hot_shave_massage",
+        cat: "cut",
+        catTitle: "✂️ CẮT TÓC • CẠO RÂU • WAX • RÁY TAI",
+        nameVi: "Cạo khăn nóng & Massage cổ vai gáy",
+        nameEn: "Hot Shave & Neck Shoulder Massage",
+        priceVi: 200000,
+        priceEn: 250000,
+        commRate: 30
+      },
+      {
+        id: "nose_wax",
+        cat: "cut",
+        catTitle: "✂️ CẮT TÓC • CẠO RÂU • WAX • RÁY TAI",
+        nameVi: "Wax lông mũi",
+        nameEn: "Nose Wax",
+        priceVi: 50000,
+        priceEn: 50000,
+        commRate: 30
+      },
+      {
+        id: "ear_wax",
+        cat: "cut",
+        catTitle: "✂️ CẮT TÓC • CẠO RÂU • WAX • RÁY TAI",
+        nameVi: "Wax lông tai",
+        nameEn: "Ear Wax",
+        priceVi: 50000,
+        priceEn: 50000,
+        commRate: 30
+      },
+      {
+        id: "taking_earwax",
+        cat: "cut",
+        catTitle: "✂️ CẮT TÓC • CẠO RÂU • WAX • RÁY TAI",
+        nameVi: "Lấy ráy tai (100K - 150K)",
+        nameEn: "Taking Earwax (100K - 150K)",
+        priceVi: 100000,
+        priceEn: 150000,
+        commRate: 30,
+        quickPrices: [100000, 120000, 150000]
+      },
+      {
+        id: "eyebrows_trim",
+        cat: "cut",
+        catTitle: "✂️ CẮT TÓC • CẠO RÂU • WAX • RÁY TAI",
+        nameVi: "Tỉa lông mày",
+        nameEn: "Eyebrows Trimming",
+        priceVi: 50000,
+        priceEn: 50000,
+        commRate: 30
+      },
+
+      // NHÓM 2: HOÁ CHẤT / CHEMICAL (Mặc định Hoa hồng 35%)
+      {
+        id: "hair_dye",
+        cat: "chem",
+        catTitle: "🧪 HOÁ CHẤT / CHEMICAL (600K+)",
+        nameVi: "Nhuộm tóc (600K+)",
+        nameEn: "Hair Dye (600K+)",
+        priceVi: 600000,
+        priceEn: 600000,
+        commRate: 35,
+        quickPrices: [600000, 700000, 800000, 1000000, 1200000]
+      },
+      {
+        id: "hair_bleach",
+        cat: "chem",
+        catTitle: "🧪 HOÁ CHẤT / CHEMICAL (600K+)",
+        nameVi: "Tẩy tóc (600K+)",
+        nameEn: "Hair Bleach (600K+)",
+        priceVi: 600000,
+        priceEn: 600000,
+        commRate: 35,
+        quickPrices: [600000, 700000, 800000, 1000000, 1200000]
+      },
+      {
+        id: "hair_perm",
+        cat: "chem",
+        catTitle: "🧪 HOÁ CHẤT / CHEMICAL (600K+)",
+        nameVi: "Uốn - Ép tóc (600K+)",
+        nameEn: "Hair Perm - Straighten (600K+)",
+        priceVi: 600000,
+        priceEn: 600000,
+        commRate: 35,
+        quickPrices: [600000, 700000, 800000, 1000000, 1200000]
+      },
+      {
+        id: "down_perm",
+        cat: "chem",
+        catTitle: "🧪 HOÁ CHẤT / CHEMICAL (600K+)",
+        nameVi: "Ép Side (600K+)",
+        nameEn: "Down Perm (600K+)",
+        priceVi: 600000,
+        priceEn: 600000,
+        commRate: 35,
+        quickPrices: [300000, 400000, 600000, 700000, 800000]
+      },
+
+      // NHÓM 3: GỘI ĐẦU - MASSAGE - CHĂM SÓC DA (Mặc định Hoa hồng 30%)
+      {
+        id: "basic_washing_15",
+        cat: "wash",
+        catTitle: "💆 GỘI ĐẦU • MASSAGE • CHĂM SÓC DA",
+        nameVi: "Gội đầu cơ bản (15')",
+        nameEn: "Basic Washing (15')",
+        priceVi: 50000,
+        priceEn: 50000,
+        commRate: 30
+      },
+      {
+        id: "washing_massage_30",
+        cat: "wash",
+        catTitle: "💆 GỘI ĐẦU • MASSAGE • CHĂM SÓC DA",
+        nameVi: "Gội đầu & Massage cổ vai gáy (30')",
+        nameEn: "Washing & Neck Shoulders Massage (30')",
+        priceVi: 110000,
+        priceEn: 110000,
+        commRate: 30
+      },
+      {
+        id: "scalp_detox",
+        cat: "wash",
+        catTitle: "💆 GỘI ĐẦU • MASSAGE • CHĂM SÓC DA",
+        nameVi: "Thải độc da đầu",
+        nameEn: "Scalp Detox",
+        priceVi: 50000,
+        priceEn: 50000,
+        commRate: 30
+      },
+      {
+        id: "face_mask",
+        cat: "wash",
+        catTitle: "💆 GỘI ĐẦU • MASSAGE • CHĂM SÓC DA",
+        nameVi: "Đắp mặt nạ",
+        nameEn: "Face Mask",
+        priceVi: 30000,
+        priceEn: 30000,
+        commRate: 30
+      },
+      {
+        id: "exfoliating",
+        cat: "wash",
+        catTitle: "💆 GỘI ĐẦU • MASSAGE • CHĂM SÓC DA",
+        nameVi: "Tẩy da chết",
+        nameEn: "Exfoliating",
+        priceVi: 30000,
+        priceEn: 30000,
+        commRate: 30
+      },
+      {
+        id: "peeling_blackheads",
+        cat: "wash",
+        catTitle: "💆 GỘI ĐẦU • MASSAGE • CHĂM SÓC DA",
+        nameVi: "Lột mụn đầu đen",
+        nameEn: "Peeling (Blackheads)",
+        priceVi: 50000,
+        priceEn: 50000,
+        commRate: 30
+      },
+      {
+        id: "women_washing",
+        cat: "wash",
+        catTitle: "💆 GỘI ĐẦU • MASSAGE • CHĂM SÓC DA",
+        nameVi: "Gội đầu nữ",
+        nameEn: "Women Washing",
+        priceVi: 150000,
+        priceEn: 150000,
+        commRate: 30
+      }
+    ];
+
+    const DEFAULT_STAFF = ["Trung", "Thịnh", "Quân"];
+
+    // Trạng thái ứng dụng
+    let priceMode = "vi"; // 'vi' hoặc 'en'
+    let servicesData = [];
+    let staffList = [];
+    let selectedMap = {}; // { serviceId: { checked: true, customPrice: number, qty: number } }
+    let historyRecords = [];
+
+    // =========================================================================
+    // 2. KHỞI TẠO & ĐỒNG HỒ THỜI GIAN THỰC
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadStorageData();
+      initLiveClock();
+      setNowDateTime();
+      renderStaffOptions();
+      renderServicesChecklist();
+      renderConfigServiceTable();
+      renderHistoryAndStats();
+    });
+
+    function formatVND(num) {
+      return Number(num || 0).toLocaleString("vi-VN") + " đ";
+    }
+
+    function initLiveClock() {
+      const days = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+      function tick() {
+        const now = new Date();
+        const dName = days[now.getDay()];
+        const dd = String(now.getDate()).padStart(2, "0");
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const yyyy = now.getFullYear();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const min = String(now.getMinutes()).padStart(2, "0");
+        const ss = String(now.getSeconds()).padStart(2, "0");
+        document.getElementById("liveClockText").textContent =
+          `${dName}, Ngày ${dd}/${mm}/${yyyy} — ${hh}:${min}:${ss}`;
+      }
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    function setNowDateTime() {
+      const now = new Date();
+      const tzOffset = now.getTimezoneOffset() * 60000;
+      const localISOTime = new Date(now - tzOffset).toISOString().slice(0, 19);
+      document.getElementById("workDateTime").value = localISOTime;
+    }
+
+    // =========================================================================
+    // 3. LƯU & ĐỌC CẤU HÌNH LOCALSTORAGE
+    // =========================================================================
+    function loadStorageData() {
+      try {
+        const savedServices = localStorage.getItem("fresco_services_v22");
+        servicesData = savedServices ? JSON.parse(savedServices) : JSON.parse(JSON.stringify(DEFAULT_SERVICES));
+
+        const savedStaff = localStorage.getItem("fresco_staff_v22");
+        staffList = savedStaff ? JSON.parse(savedStaff) : [...DEFAULT_STAFF];
+
+        const savedHistory = localStorage.getItem("fresco_history_v22");
+        historyRecords = savedHistory ? JSON.parse(savedHistory) : [];
+
+        const savedCfg = JSON.parse(localStorage.getItem("fresco_connect_cfg_v22") || "{}");
+        document.getElementById("cfgSheetWebhook").value = savedCfg.sheetWebhook || "";
+        document.getElementById("cfgFormUrl").value = savedCfg.formUrl || "";
+        document.getElementById("cfgEntryTime").value = savedCfg.entryTime || "";
+        document.getElementById("cfgEntryStaff").value = savedCfg.entryStaff || "";
+        document.getElementById("cfgEntryServices").value = savedCfg.entryServices || "";
+        document.getElementById("cfgEntryTotal").value = savedCfg.entryTotal || "";
+        document.getElementById("cfgEntryComm").value = savedCfg.entryComm || "";
+        document.getElementById("cfgEntryNote").value = savedCfg.entryNote || "";
+      } catch (e) {
+        servicesData = JSON.parse(JSON.stringify(DEFAULT_SERVICES));
+        staffList = [...DEFAULT_STAFF];
+        historyRecords = [];
+      }
+    }
+
+    function saveAllConfig() {
+      const cfg = {
+        sheetWebhook: document.getElementById("cfgSheetWebhook").value.trim(),
+        formUrl: document.getElementById("cfgFormUrl").value.trim(),
+        entryTime: document.getElementById("cfgEntryTime").value.trim(),
+        entryStaff: document.getElementById("cfgEntryStaff").value.trim(),
+        entryServices: document.getElementById("cfgEntryServices").value.trim(),
+        entryTotal: document.getElementById("cfgEntryTotal").value.trim(),
+        entryComm: document.getElementById("cfgEntryComm").value.trim(),
+        entryNote: document.getElementById("cfgEntryNote").value.trim()
+      };
+      localStorage.setItem("fresco_connect_cfg_v22", JSON.stringify(cfg));
+    }
+
+    function saveServicesData() {
+      localStorage.setItem("fresco_services_v22", JSON.stringify(servicesData));
+    }
+
+    // =========================================================================
+    // 4. QUẢN LÝ NHÂN VIÊN & DỊCH VỤ
+    // =========================================================================
+    function renderStaffOptions() {
+      const select = document.getElementById("staffSelect");
+      const filterSelect = document.getElementById("filterStaff");
+      const currentVal = select.value;
+
+      select.innerHTML = staffList.map(name => `<option value="${name}">${name}</option>`).join("");
+      if (currentVal && staffList.includes(currentVal)) select.value = currentVal;
+
+      filterSelect.innerHTML = `<option value="ALL">👤 Tất cả nhân viên</option>` +
+        staffList.map(name => `<option value="${name}">${name}</option>`).join("");
+
+      document.getElementById("cfgStaffTextarea").value = staffList.join("\n");
+    }
+
+    function saveStaffList() {
+      const raw = document.getElementById("cfgStaffTextarea").value;
+      const list = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (list.length === 0) {
+        showToast("Vui lòng nhập ít nhất 1 tên nhân viên!", "error");
+        return;
+      }
+      staffList = list;
+      localStorage.setItem("fresco_staff_v22", JSON.stringify(staffList));
+      renderStaffOptions();
+      showToast("✅ Đã cập nhật danh sách nhân viên!", "success");
+    }
+
+    function setPriceMode(mode) {
+      priceMode = mode;
+      document.getElementById("modeBtnVI").classList.toggle("active", mode === "vi");
+      document.getElementById("modeBtnEN").classList.toggle("active", mode === "en");
+
+      // Cập nhật lại giá mặc định cho các mục chưa bị sửa tay đặc biệt
+      servicesData.forEach(srv => {
+        if (selectedMap[srv.id]) {
+          selectedMap[srv.id].customPrice = mode === "vi" ? srv.priceVi : srv.priceEn;
+        }
+      });
+
+      renderServicesChecklist();
+      recalculateSummary();
+    }
+
+    function renderServicesChecklist() {
+      const container = document.getElementById("servicesContainer");
+      const groups = [
+        { key: "cut", title: "✂️ CẮT TÓC • CẠO RÂU • WAX • LẤY RÁY TAI", badge: "Hoa hồng nhóm Cắt" },
+        { key: "chem", title: "🧪 HOÁ CHẤT / CHEMICAL (NHUỘM • TẨY • UỐN • ÉP SIDE)", badge: "Hoa hồng nhóm Hóa chất" },
+        { key: "wash", title: "💆 GỘI ĐẦU • MASSAGE CỔ VAI GÁY • CHĂM SÓC DA", badge: "Hoa hồng nhóm Gội & Massage" }
+      ];
+
+      let html = "";
+      groups.forEach(grp => {
+        const items = servicesData.filter(s => s.cat === grp.key);
+        if (items.length === 0) return;
+
+        // Lấy % hoa hồng phổ biến của nhóm để hiển thị trên badge
+        const sampleRate = items[0].commRate;
+
+        html += `
+          <div class="category-block">
+            <div class="category-title-bar">
+              <span>${grp.title}</span>
+              <span class="cat-badge">Hoa hồng: ${sampleRate}%</span>
+            </div>
+            <div class="service-grid">
+        `;
+
+        items.forEach(srv => {
+          const sel = selectedMap[srv.id];
+          const isChecked = !!(sel && sel.checked);
+          const defaultPrice = priceMode === "vi" ? srv.priceVi : srv.priceEn;
+          const activePrice = isChecked ? sel.customPrice : defaultPrice;
+          const activeQty = isChecked ? (sel.qty || 1) : 1;
+          const lineTotal = activePrice * activeQty;
+          const lineComm = Math.round(lineTotal * (srv.commRate / 100));
+
+          let quickBtnsHtml = "";
+          if (srv.quickPrices && srv.quickPrices.length) {
+            quickBtnsHtml = `<div class="srv-quick-prices" onclick="event.stopPropagation()">` +
+              srv.quickPrices.map(qp =>
+                `<button type="button" class="quick-p-btn" onclick="setQuickPrice('${srv.id}', ${qp})">${qp / 1000}K</button>`
+              ).join("") +
+              `</div>`;
+          }
+
+          html += `
+            <div class="service-item ${isChecked ? "selected" : ""}" onclick="toggleService('${srv.id}')">
+              <div class="srv-top">
+                <div class="srv-check-wrap">
+                  <input type="checkbox" class="srv-checkbox" ${isChecked ? "checked" : ""} onclick="event.stopPropagation(); toggleService('${srv.id}')" />
+                  <div>
+                    <div class="srv-name-vi">${srv.nameVi}</div>
+                    <div class="srv-name-en">${srv.nameEn}</div>
+                  </div>
+                </div>
+                <div class="srv-meta">
+                  <div class="srv-price-tag">${(defaultPrice / 1000).toLocaleString("vi-VN")}K</div>
+                  <div class="srv-comm-tag">HH: ${srv.commRate}%</div>
+                </div>
+              </div>
+
+              <div class="srv-controls" onclick="event.stopPropagation()">
+                <div class="srv-input-group">
+                  <span>Giá thu:</span>
+                  <input type="number" step="10000" value="${activePrice}" onchange="updateServiceCustomPrice('${srv.id}', this.value)" oninput="updateServiceCustomPrice('${srv.id}', this.value)" />
+                </div>
+                <div class="srv-input-group">
+                  <span>SL:</span>
+                  <input type="number" min="1" class="srv-qty-input" value="${activeQty}" onchange="updateServiceQty('${srv.id}', this.value)" oninput="updateServiceQty('${srv.id}', this.value)" />
+                </div>
+                <div class="srv-calc-result" id="lineComm_${srv.id}">
+                  HH: +${formatVND(lineComm)}
+                </div>
+                ${quickBtnsHtml}
+              </div>
+            </div>
+          `;
+        });
+
+        html += `</div></div>`;
+      });
+
+      container.innerHTML = html;
+      recalculateSummary();
+    }
+
+    function toggleService(srvId) {
+      const srv = servicesData.find(s => s.id === srvId);
+      if (!srv) return;
+      const defaultPrice = priceMode === "vi" ? srv.priceVi : srv.priceEn;
+
+      if (selectedMap[srvId] && selectedMap[srvId].checked) {
+        delete selectedMap[srvId];
+      } else {
+        selectedMap[srvId] = {
+          checked: true,
+          customPrice: defaultPrice,
+          qty: 1
+        };
+      }
+      renderServicesChecklist();
+    }
+
+    function setQuickPrice(srvId, priceVal) {
+      if (!selectedMap[srvId]) return;
+      selectedMap[srvId].customPrice = Number(priceVal);
+      renderServicesChecklist();
+    }
+
+    function updateServiceCustomPrice(srvId, val) {
+      if (!selectedMap[srvId]) return;
+      selectedMap[srvId].customPrice = Math.max(0, Number(val) || 0);
+      const srv = servicesData.find(s => s.id === srvId);
+      if (srv) {
+        const lineTotal = selectedMap[srvId].customPrice * (selectedMap[srvId].qty || 1);
+        const lineComm = Math.round(lineTotal * (srv.commRate / 100));
+        const el = document.getElementById(`lineComm_${srvId}`);
+        if (el) el.textContent = `HH: +${formatVND(lineComm)}`;
+      }
+      recalculateSummary();
+    }
+
+    function updateServiceQty(srvId, val) {
+      if (!selectedMap[srvId]) return;
+      selectedMap[srvId].qty = Math.max(1, parseInt(val, 10) || 1);
+      const srv = servicesData.find(s => s.id === srvId);
+      if (srv) {
+        const lineTotal = selectedMap[srvId].customPrice * selectedMap[srvId].qty;
+        const lineComm = Math.round(lineTotal * (srv.commRate / 100));
+        const el = document.getElementById(`lineComm_${srvId}`);
+        if (el) el.textContent = `HH: +${formatVND(lineComm)}`;
+      }
+      recalculateSummary();
+    }
+
+    function selectPopularCombo() {
+      selectedMap = {};
+      const cut = servicesData.find(s => s.id === "basic_haircut");
+      const wash = servicesData.find(s => s.id === "basic_washing_15");
+      if (cut) selectedMap[cut.id] = { checked: true, customPrice: priceMode === "vi" ? cut.priceVi : cut.priceEn, qty: 1 };
+      if (wash) selectedMap[wash.id] = { checked: true, customPrice: priceMode === "vi" ? wash.priceVi : wash.priceEn, qty: 1 };
+      renderServicesChecklist();
+    }
+
+    function clearAllSelectedServices() {
+      selectedMap = {};
+      renderServicesChecklist();
+    }
+
+    // =========================================================================
+    // 5. TÍNH TOÁN TỔNG TIỀN & HOA HỒNG TỨC THÌ
+    // =========================================================================
+    function getCalculationResult() {
+      let totalRevenue = 0;
+      let totalCommission = 0;
+      let serviceCount = 0;
+      const details = [];
+
+      servicesData.forEach(srv => {
+        const sel = selectedMap[srv.id];
+        if (sel && sel.checked) {
+          const unitPrice = Number(sel.customPrice) || 0;
+          const qty = Number(sel.qty) || 1;
+          const subTotal = unitPrice * qty;
+          const commAmt = Math.round(subTotal * (srv.commRate / 100));
+
+          totalRevenue += subTotal;
+          totalCommission += commAmt;
+          serviceCount += qty;
+
+          details.push({
+            id: srv.id,
+            nameVi: srv.nameVi,
+            qty,
+            unitPrice,
+            subTotal,
+            commRate: srv.commRate,
+            commAmt
+          });
+        }
+      });
+
+      return {
+        serviceCount,
+        totalRevenue,
+        totalCommission,
+        netShopRevenue: totalRevenue - totalCommission,
+        details
+      };
+    }
+
+    function recalculateSummary() {
+      const res = getCalculationResult();
+      document.getElementById("selectedCountText").textContent = `Đã chọn: ${res.serviceCount} dịch vụ`;
+      document.getElementById("sumTotalRevenue").textContent = formatVND(res.totalRevenue);
+      document.getElementById("sumTotalCommission").textContent = formatVND(res.totalCommission);
+      document.getElementById("sumNetShop").textContent = formatVND(res.netShopRevenue);
+
+      const breakdownEl = document.getElementById("summaryBreakdown");
+      if (res.details.length === 0) {
+        breakdownEl.innerHTML = "Chưa chọn dịch vụ nào. Hãy tích chọn dịch vụ nhân viên vừa thực hiện ở mục 5.";
+      } else {
+        breakdownEl.innerHTML = res.details.map(d =>
+          `• <b>${d.nameVi}</b> ${d.qty > 1 ? `(x${d.qty})` : ""}: Thu <b>${formatVND(d.subTotal)}</b> &rarr; Hoa hồng ${d.commRate}% = <b style="color:#34d399">+${formatVND(d.commAmt)}</b>`
+        ).join("<br/>");
+      }
+    }
+
+    // =========================================================================
+    // 6. CẤU HÌNH BẢNG GIÁ & % HOA HỒNG TRONG PANEL ADMIN
+    // =========================================================================
+    function renderConfigServiceTable() {
+      const tbody = document.getElementById("cfgServiceTableBody");
+      tbody.innerHTML = servicesData.map((srv, idx) => `
+        <tr>
+          <td><input type="text" value="${srv.nameVi}" onchange="updateCfgService(${idx}, 'nameVi', this.value)" style="padding:6px 8px; font-size:12.5px;" /></td>
+          <td><input type="number" step="10000" value="${srv.priceVi}" onchange="updateCfgService(${idx}, 'priceVi', this.value)" style="padding:6px 8px; font-size:12.5px; width:105px;" /></td>
+          <td><input type="number" step="10000" value="${srv.priceEn}" onchange="updateCfgService(${idx}, 'priceEn', this.value)" style="padding:6px 8px; font-size:12.5px; width:105px;" /></td>
+          <td><input type="number" step="1" value="${srv.commRate}" onchange="updateCfgService(${idx}, 'commRate', this.value)" style="padding:6px 8px; font-size:12.5px; width:75px; color:#34d399; font-weight:700;" /></td>
+        </tr>
+      `).join("");
+    }
+
+    function updateCfgService(idx, field, val) {
+      if (!servicesData[idx]) return;
+      if (field === "nameVi") {
+        servicesData[idx].nameVi = val.trim();
+      } else {
+        servicesData[idx][field] = Number(val) || 0;
+      }
+      saveServicesData();
+      renderServicesChecklist();
+    }
+
+    function applyBulkCommission(catKey, newRate) {
+      const rate = Number(newRate) || 0;
+      servicesData.forEach(s => {
+        if (s.cat === catKey) s.commRate = rate;
+      });
+      saveServicesData();
+      renderConfigServiceTable();
+      renderServicesChecklist();
+      showToast(`✅ Đã cập nhật hoa hồng nhóm thành ${rate}%`, "success");
+    }
+
+    function addNewCustomService() {
+      const name = prompt("Nhập tên dịch vụ hoặc sản phẩm mới (VD: Sáp vuốt tóc / Uốn Premlock):");
+      if (!name) return;
+      const price = Number(prompt("Nhập đơn giá (VNĐ, VD: 250000):", "200000")) || 200000;
+      const comm = Number(prompt("Nhập % Hoa hồng cho nhân viên (VD: 30):", "30")) || 30;
+
+      servicesData.push({
+        id: "custom_" + Date.now(),
+        cat: "cut",
+        catTitle: "✂️ CẮT TÓC • CẠO RÂU • WAX • RÁY TAI",
+        nameVi: name.trim(),
+        nameEn: name.trim(),
+        priceVi: price,
+        priceEn: price,
+        commRate: comm
+      });
+      saveServicesData();
+      renderConfigServiceTable();
+      renderServicesChecklist();
+    }
+
+    function resetDefaultServices() {
+      if (!confirm("Khôi phục lại toàn bộ bảng giá gốc của FRESCO BARBER HANOI?")) return;
+      servicesData = JSON.parse(JSON.stringify(DEFAULT_SERVICES));
+      selectedMap = {};
+      saveServicesData();
+      renderConfigServiceTable();
+      renderServicesChecklist();
+    }
+
+    // =========================================================================
+    // 7. GỬI BÁO CÁO (GOOGLE SHEETS + GOOGLE FORM + LƯU LỊCH SỬ MÁY)
+    // =========================================================================
+    async function submitWorkRecord() {
+      const calc = getCalculationResult();
+      if (calc.details.length === 0) {
+        showToast("⚠️ Vui lòng tích chọn ít nhất 1 dịch vụ nhân viên đã làm ở mục 5!", "error");
+        return;
+      }
+
+      const staffName = document.getElementById("staffSelect").value;
+      const dtInputVal = document.getElementById("workDateTime").value;
+      const dtObj = dtInputVal ? new Date(dtInputVal) : new Date();
+
+      const dd = String(dtObj.getDate()).padStart(2, "0");
+      const mm = String(dtObj.getMonth() + 1).padStart(2, "0");
+      const yyyy = dtObj.getFullYear();
+      const hh = String(dtObj.getHours()).padStart(2, "0");
+      const min = String(dtObj.getMinutes()).padStart(2, "0");
+      const ss = String(dtObj.getSeconds()).padStart(2, "0");
+
+      const dateStr = `${dd}/${mm}/${yyyy}`;
+      const isoDate = `${yyyy}-${mm}-${dd}`;
+      const monthYearStr = `${yyyy}-${mm}`;
+      const timeStr = `${hh}:${min}:${ss}`;
+      const fullTimestamp = `Ngày ${dateStr} lúc ${timeStr}`;
+
+      const priceModeLabel = priceMode === "vi" ? "Khách Việt (VN)" : "Khách Quốc Tế (EN)";
+      const customerInfo = document.getElementById("customerInput").value.trim() || "Khách lẻ";
+      const paymentMethod = document.getElementById("paymentSelect").value;
+      const notesOrLinks = document.getElementById("linksTextarea").value.trim();
+
+      const servicesSummary = calc.details.map(d =>
+        `${d.nameVi}${d.qty > 1 ? " x" + d.qty : ""} (${formatVND(d.subTotal)} - HH ${d.commRate}%: ${formatVND(d.commAmt)})`
+      ).join(" | ");
+
+      const payload = {
+        id: "rec_" + Date.now(),
+        fullTimestamp,
+        dateStr,
+        isoDate,
+        timeStr,
+        monthYearStr,
+        staffName,
+        priceModeLabel,
+        customerInfo,
+        paymentMethod,
+        servicesSummary,
+        serviceCount: calc.serviceCount,
+        totalRevenue: calc.totalRevenue,
+        totalCommission: calc.totalCommission,
+        netShopRevenue: calc.netShopRevenue,
+        notesOrLinks,
+        details: calc.details
+      };
+
+      const btn = document.getElementById("btnSubmitMain");
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang gửi dữ liệu & lưu báo cáo...";
+
+      let sentRemote = [];
+
+      // 1) Gửi Google Sheets Webhook (nếu có cài)
+      const sheetWebhook = document.getElementById("cfgSheetWebhook").value.trim();
+      if (sheetWebhook) {
+        try {
+          await fetch(sheetWebhook, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          sentRemote.push("Google Sheets");
+        } catch (err) {
+          console.error("Lỗi gửi Google Sheet:", err);
+        }
+      }
+
+      // 2) Gửi Google Form (nếu có cài)
+      const rawFormUrl = document.getElementById("cfgFormUrl").value.trim();
+      if (rawFormUrl) {
+        try {
+          const actionUrl = rawFormUrl.replace(/\/viewform.*$/, "/formResponse");
+          const formData = new URLSearchParams();
+          const eTime = document.getElementById("cfgEntryTime").value.trim();
+          const eStaff = document.getElementById("cfgEntryStaff").value.trim();
+          const eSrv = document.getElementById("cfgEntryServices").value.trim();
+          const eTotal = document.getElementById("cfgEntryTotal").value.trim();
+          const eComm = document.getElementById("cfgEntryComm").value.trim();
+          const eNote = document.getElementById("cfgEntryNote").value.trim();
+
+          if (eTime) formData.append(eTime, fullTimestamp);
+          if (eStaff) formData.append(eStaff, staffName);
+          if (eSrv) formData.append(eSrv, servicesSummary);
+          if (eTotal) formData.append(eTotal, String(calc.totalRevenue));
+          if (eComm) formData.append(eComm, String(calc.totalCommission));
+          if (eNote) formData.append(eNote, `${customerInfo} | ${paymentMethod} | ${notesOrLinks}`);
+
+          await fetch(actionUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: formData.toString()
+          });
+          sentRemote.push("Google Form");
+        } catch (err) {
+          console.error("Lỗi gửi Google Form:", err);
+        }
+      }
+
+      // 3) Lưu vào Bảng Kiểm Soát trên máy
+      historyRecords.unshift(payload);
+      localStorage.setItem("fresco_history_v22", JSON.stringify(historyRecords));
+
+      // Reset form cho lượt khách tiếp theo
+      selectedMap = {};
+      document.getElementById("customerInput").value = "";
+      document.getElementById("linksTextarea").value = "";
+      updateLinkCount();
+      setNowDateTime();
+      renderServicesChecklist();
+      renderHistoryAndStats();
+
+      btn.disabled = false;
+      btn.textContent = "🚀 Gửi Báo Cáo & Tính Hoa Hồng";
+
+      const remoteNotice = sentRemote.length
+        ? ` (Đã đồng bộ lên ${sentRemote.join(" & ")})`
+        : " (Đã lưu vào Bảng kiểm soát bên dưới)";
+
+      showToast(
+        `✅ Đã ghi nhận lúc ${fullTimestamp} cho <b>${staffName}</b>!<br/>` +
+        `• Tổng thu: <b>${formatVND(payload.totalRevenue)}</b> | Hoa hồng NV: <b>+${formatVND(payload.totalCommission)}</b>${remoteNotice}`,
+        "success"
+      );
+    }
+
+    // =========================================================================
+    // 8. BẢNG THỐNG KÊ & KIỂM SOÁT NHÂN VIÊN THEO NGÀY / THÁNG
+    // =========================================================================
+    function renderHistoryAndStats() {
+      const staffFilter = document.getElementById("filterStaff").value;
+      const dateFilter = document.getElementById("filterDate").value;   // yyyy-mm-dd
+      const monthFilter = document.getElementById("filterMonth").value; // yyyy-mm
+
+      const filtered = historyRecords.filter(r => {
+        if (staffFilter !== "ALL" && r.staffName !== staffFilter) return false;
+        if (dateFilter && r.isoDate !== dateFilter) return false;
+        if (monthFilter && r.monthYearStr !== monthFilter) return false;
+        return true;
+      });
+
+      // Tính thống kê theo từng nhân viên
+      const statsByStaff = {};
+      filtered.forEach(r => {
+        if (!statsByStaff[r.staffName]) {
+          statsByStaff[r.staffName] = { bills: 0, services: 0, revenue: 0, commission: 0 };
+        }
+        statsByStaff[r.staffName].bills += 1;
+        statsByStaff[r.staffName].services += Number(r.serviceCount || 1);
+        statsByStaff[r.staffName].revenue += Number(r.totalRevenue || 0);
+        statsByStaff[r.staffName].commission += Number(r.totalCommission || 0);
+      });
+
+      const statsGrid = document.getElementById("staffStatsGrid");
+      const staffKeys = Object.keys(statsByStaff);
+      if (staffKeys.length === 0) {
+        statsGrid.innerHTML = "";
+      } else {
+        statsGrid.innerHTML = staffKeys.map(name => {
+          const st = statsByStaff[name];
+          return `
+            <div class="staff-stat-card">
+              <div class="staff-stat-name">
+                <span>💈 ${name}</span>
+                <span style="color:#c084fc; font-size:12px;">${st.bills} lượt khách</span>
+              </div>
+              <div class="staff-stat-line">
+                <span>Tổng doanh thu:</span>
+                <b style="color:#fbbf24;">${formatVND(st.revenue)}</b>
+              </div>
+              <div class="staff-stat-line">
+                <span>Hoa hồng nhận:</span>
+                <b style="color:#34d399;">+${formatVND(st.commission)}</b>
+              </div>
+              <div class="staff-stat-line">
+                <span>Thực thu về tiệm:</span>
+                <b style="color:#60a5fa;">${formatVND(st.revenue - st.commission)}</b>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Render bảng lịch sử chi tiết
+      const tbody = document.getElementById("historyTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:20px;">Chưa có dữ liệu báo cáo nào khớp bộ lọc.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => `
+        <tr>
+          <td style="white-space:nowrap;">
+            <b style="color:#f8fafc;">${r.dateStr}</b><br/>
+            <span style="color:#34d399; font-size:11.5px;">⏰ ${r.timeStr}</span>
+          </td>
+          <td>
+            <span class="badge-staff">${r.staffName}</span>
+            <div style="font-size:11px; color:#94a3b8; margin-top:4px;">${r.customerInfo} • ${r.paymentMethod}</div>
+          </td>
+          <td style="line-height:1.45;">
+            ${r.servicesSummary}
+            ${r.notesOrLinks ? `<div style="font-size:11px; color:#93c5fd; margin-top:3px;">📎 ${r.notesOrLinks}</div>` : ""}
+          </td>
+          <td style="font-weight:700; color:#fbbf24; white-space:nowrap;">${formatVND(r.totalRevenue)}</td>
+          <td style="font-weight:700; color:#34d399; white-space:nowrap;">+${formatVND(r.totalCommission)}</td>
+          <td style="font-weight:700; color:#60a5fa; white-space:nowrap;">${formatVND(r.netShopRevenue)}</td>
+          <td>
+            <button type="button" class="quick-p-btn" onclick="deleteSingleRecord('${r.id}')" title="Xóa dòng này">✕</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function deleteSingleRecord(recId) {
+      if (!confirm("Anh có chắc muốn xóa bản ghi này?")) return;
+      historyRecords = historyRecords.filter(r => r.id !== recId);
+      localStorage.setItem("fresco_history_v22", JSON.stringify(historyRecords));
+      renderHistoryAndStats();
+    }
+
+    function clearHistoryRecords() {
+      if (!confirm("Xóa toàn bộ lịch sử lưu trên trình duyệt này?")) return;
+      historyRecords = [];
+      localStorage.setItem("fresco_history_v22", JSON.stringify(historyRecords));
+      renderHistoryAndStats();
+    }
+
+    function resetFilters() {
+      document.getElementById("filterStaff").value = "ALL";
+      document.getElementById("filterDate").value = "";
+      document.getElementById("filterMonth").value = "";
+      renderHistoryAndStats();
+    }
+
+    function exportHistoryCSV() {
+      if (historyRecords.length === 0) {
+        showToast("Chưa có dữ liệu nào để xuất file Excel!", "error");
+        return;
+      }
+      const headers = [
+        "Ngày/Tháng/Năm", "Giờ:Phút:Giây", "Tháng/Năm", "Nhân Viên",
+        "Bảng Giá", "Khách Hàng", "Thanh Toán", "Chi Tiết Dịch Vụ",
+        "Số Dịch Vụ", "Tổng Tiền Khách Trả", "Tiền Hoa Hồng NV", "Thực Thu Về Tiệm", "Ghi Chú / Link"
+      ];
+      const rows = historyRecords.map(r => [
+        r.dateStr, r.timeStr, r.monthYearStr, r.staffName,
+        r.priceModeLabel, r.customerInfo, r.paymentMethod, r.servicesSummary,
+        r.serviceCount, r.totalRevenue, r.totalCommission, r.netShopRevenue, r.notesOrLinks || ""
+      ]);
+
+      const csvContent = "\uFEFF" + [headers, ...rows]
+        .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+        .join("\r\n");
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Fresco_Barber_BaoCao_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 9. TIỆN ÍCH GIAO DIỆN (TÁCH ENTRY GOOGLE FORM, CLIPBOARD, TOAST...)
+    // =========================================================================
+    function toggleConfig() {
+      const body = document.getElementById("configBody");
+      const arrow = document.getElementById("configArrow");
+      body.classList.toggle("open");
+      arrow.textContent = body.classList.contains("open") ? "▲" : "▼";
+    }
+
+    function switchCfgTab(tabId, btnEl) {
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".config-tab").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btnEl.classList.add("active");
+    }
+
+    function toggleAppsScriptGuide() {
+      const el = document.getElementById("appsScriptGuide");
+      el.style.display = el.style.display === "none" ? "block" : "none";
+    }
+
+    function copyAppsScriptCode() {
+      const code = document.getElementById("appsScriptCodeText").textContent;
+      navigator.clipboard.writeText(code);
+      showToast("📋 Đã copy đoạn mã Google Apps Script!", "success");
+    }
+
+    function extractEntriesFromPrefill() {
+      const url = document.getElementById("prefillUrlInput").value.trim();
+      if (!url.includes("entry.")) {
+        showToast("Link chưa đúng định dạng Pre-filled link của Google Form!", "error");
+        return;
+      }
+      const base = url.split("?")[0].replace(/\/viewform.*$/, "/formResponse");
+      document.getElementById("cfgFormUrl").value = base;
+
+      const matches = [...url.matchAll(/(entry\.\d+)=/g)].map(m => m[1]);
+      const fields = ["cfgEntryTime", "cfgEntryStaff", "cfgEntryServices", "cfgEntryTotal", "cfgEntryComm", "cfgEntryNote"];
+      fields.forEach((fId, idx) => {
+        if (matches[idx]) document.getElementById(fId).value = matches[idx];
+      });
+      saveAllConfig();
+      showToast(`🪄 Đã tự động tách ${matches.length} mã Entry từ link Google Form!`, "success");
+    }
+
+    async function pasteFromClipboard() {
+      try {
+        const text = await navigator.clipboard.readText();
+        const area = document.getElementById("linksTextarea");
+        area.value = area.value ? area.value.trim() + "\n" + text.trim() : text.trim();
+        updateLinkCount();
+      } catch (e) {
+        showToast("Trình duyệt yêu cầu bấm Ctrl+V trực tiếp vào ô!", "error");
+      }
+    }
+
+    function clearLinksTextarea() {
+      document.getElementById("linksTextarea").value = "";
+      updateLinkCount();
+    }
+
+    function updateLinkCount() {
+      const val = document.getElementById("linksTextarea").value.trim();
+      const lines = val ? val.split(/\r?\n/).filter(Boolean).length : 0;
+      document.getElementById("linkCountText").textContent = `Số dòng: ${lines}`;
+    }
+
+    function checkGoogleLogin() {
+      const rawFormUrl = document.getElementById("cfgFormUrl").value.trim();
+      if (rawFormUrl) {
+        const viewUrl = rawFormUrl.replace(/\/formResponse.*$/, "/viewform");
+        window.open(viewUrl, "_blank");
+      } else {
+        window.open("https://accounts.google.com", "_blank");
+      }
+    }
+
+    function showToast(htmlMsg, type) {
+      const el = document.getElementById("statusToast");
+      el.className = "status-toast " + type;
+      el.innerHTML = htmlMsg;
+      setTimeout(() => {
+        el.style.display = "";
+      }, 7000);
+    }
+  </script>
+</body>
+</html>
